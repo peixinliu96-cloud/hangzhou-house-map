@@ -51,7 +51,7 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
       <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)">⛶</div>
     </div>
   </div>
-  <div id="handle" onclick="window.__toggle()" style="text-align:center;padding:6px 0 4px;cursor:pointer;color:var(--t4);font-size:12px;border-top:1px solid var(--bd);user-select:none;background:var(--bg);border-radius:10px 10px 0 0">▾ 展开选项面板</div>
+  <div id="handle" onclick="window.__toggle&&window.__toggle()" style="text-align:center;padding:6px 0 4px;cursor:pointer;color:var(--t4);font-size:12px;border-top:1px solid var(--bd);user-select:none;background:var(--bg);border-radius:10px 10px 0 0">▾ 展开选项面板</div>
   <div id="panelBody" style="display:none;background:var(--bg);padding:4px 10px 14px"></div>
 </div>
 <div id="profile" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
@@ -387,11 +387,21 @@ document.addEventListener("fullscreenchange",function(){if(!document.fullscreenE
 
 // ===== 启动 =====
 function boot(){
- renderCondbar();bindConds();
- document.getElementById("handle").addEventListener("click",window.__toggle);
- renderPanel("opt");
- if(typeof TMap!=="undefined"&&TMap.Map){setTimeout(initMap,80)}
- else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 加载中/失败（key 白名单需配 github.io）<br>面板功能正常</div>'}
+ var errs=[];
+ function step(fn,name){try{fn()}catch(e){errs.push(name+":"+e.message)}}
+ step(function(){renderCondbar()},"condbar");
+ step(function(){bindConds()},"bind");
+ step(function(){renderPanel("opt")},"panel");
+ if(errs.length){
+  var eb=document.createElement("div");
+  eb.style.cssText="position:fixed;top:6px;left:10px;right:10px;background:#D5495C;color:#fff;padding:8px 12px;font-size:12px;z-index:999;border-radius:8px;font-family:var(--sans)";
+  eb.textContent="启动错误(截图发我): "+errs.join(" | ");
+  document.body.appendChild(eb);
+ }
+ setTimeout(function(){try{
+  if(typeof TMap!=="undefined"&&TMap.Map){initMap()}
+  else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 未加载（检查网络/白名单）<br>面板功能不受影响</div>'}
+ }catch(e){}},80);
 }
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",boot)}else{boot()}
 })();
