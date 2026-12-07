@@ -353,28 +353,95 @@ document.getElementById("profile").addEventListener("click",function(e){
 
 // ===== 腾讯地图 =====
 function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
+var map=null,markerB=null,markerP=null,markerA=null;
+function rr(x,a,b,w,hh,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+hh,r);x.arcTo(a+w,b+hh,a,b+hh,r);x.arcTo(a,b+hh,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function bubbleIcon(t1,t2){
+ var W=260,H=96,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
+ var x=cv.getContext("2d");x.scale(2,2);
+ x.fillStyle="rgba(17,24,39,.92)";
+ rr(x,4,4,W-8,H-34,14);x.fill();
+ x.beginPath();x.moveTo(W/2-11,H-30);x.lineTo(W/2,H-16);x.lineTo(W/2+11,H-30);x.closePath();x.fill();
+ x.fillStyle="#fff";x.font="700 23px -apple-system,'PingFang SC',sans-serif";x.fillText(t1,18,38);
+ x.fillStyle="rgba(255,255,255,.85)";x.font="18px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,18,66);
+ return cv.toDataURL();
+}
+function pinIcon(t1,t2){
+ var W=150,H=118,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
+ var x=cv.getContext("2d");x.scale(2,2);
+ x.beginPath();x.arc(W/2,34,26,0,Math.PI*2);x.fillStyle="#E5483D";x.fill();
+ x.lineWidth=5;x.strokeStyle="#fff";x.stroke();
+ x.beginPath();x.moveTo(W/2-13,54);x.lineTo(W/2,74);x.lineTo(W/2+13,54);x.closePath();x.fillStyle="#E5483D";x.fill();
+ x.fillStyle="#fff";x.beginPath();x.arc(W/2,34,9,0,Math.PI*2);x.fill();
+ x.fillStyle="rgba(17,24,39,.92)";rr(x,6,80,W-12,30,9);x.fill();
+ x.fillStyle="#fff";x.font="700 17px -apple-system,'PingFang SC',sans-serif";x.textAlign="center";
+ x.fillText(t1,W/2,93);x.font="14px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,W/2,107);x.textAlign="left";
+ return cv.toDataURL();
+}
+function anchorIcon(n){
+ var W=180,H=96,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
+ var x=cv.getContext("2d");x.scale(2,2);
+ x.beginPath();x.arc(30,34,18,0,Math.PI*2);x.fillStyle="rgba(74,127,225,.25)";x.fill();
+ x.lineWidth=4;x.strokeStyle="#4A7FE1";x.stroke();
+ x.beginPath();x.arc(30,34,8,0,Math.PI*2);x.fillStyle="#4A7FE1";x.fill();
+ x.fillStyle="rgba(17,24,39,.9)";rr(x,56,14,W-62,40,10);x.fill();
+ x.fillStyle="#fff";x.font="700 18px -apple-system,'PingFang SC',sans-serif";x.fillText(n,70,40);
+ return cv.toDataURL();
+}
+function clearMarker(m){if(m){m.setMap(null)}return null}
+function refreshLayers(){
+ if(!map)return;
+ markerB=clearMarker(markerB);markerP=clearMarker(markerP);
+ var z=map.getZoom();var styles={},geos=[];
+ if(z>=13.5){
+  regions.forEach(function(r){r.items.forEach(function(it){
+   var sid="s"+it.id;
+   styles[sid]={src:pinIcon(it.n,Math.round((it.price[0]+it.price[1])/2)+"万"),anchor:{x:75,y:8}};
+   geos.push({id:"p"+it.id,styleId:sid,position:new TMap.LatLng(it.lat,it.lon)});
+  })});
+  markerP=new TMap.MultiMarker({map:map,styles:styles,geometries:geos});
+  markerP.on("click",function(e){
+   var o=ALL.find(function(x){return "p"+x.id===e.geometry.id});
+   if(o){curRegion=o.region;openPanel();renderPanel("opt")}
+  });
+ }else{
+  regions.forEach(function(r){
+   var sid="s"+r.name;
+   styles[sid]={src:bubbleIcon(r.name+" "+r.items.length+"个","最优 "+r.best.total.toFixed(2)+" · "+r.best.price[0]+"-"+r.best.price[1]+"万"),anchor:{x:130,y:16}};
+   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+   geos.push({id:"b"+r.name,styleId:sid,position:new TMap.LatLng(lat,lng)});
+  });
+  markerB=new TMap.MultiMarker({map:map,styles:styles,geometries:geos});
+  markerB.on("click",function(e){
+   var r=regions.find(function(x){return "b"+x.name===e.geometry.id});
+   if(!r)return;
+   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+   map.setCenter(new TMap.LatLng(lat,lng));map.setZoom(14);
+   curRegion=r.name;openPanel();renderPanel("opt");
+  });
+ }
+}
 function refreshAnchor(){
  if(!map)return;
- if(anchorOv){anchorOv.setMap(null);anchorOv=null}
- var a=ANCHORS[C.anchor];if(!a||!TMap.DOMOverlay)return;
- var Cls=eval("(class extends TMap.DOMOverlay{constructor(opt){super(opt);this.o=opt}onInit(opt){this.position=opt.position;this.n=opt.n}onUpdate(){if(!this.div){this.div=document.createElement(\'div\');this.div.className=\'tmap-anchor\';this.div.innerHTML=\'<div class=\\'ring\\'></div><div class=\\'core\\'></div><div class=\\'albl\\'>\'+this.n+\'</div>\';this.getElement().appendChild(this.div)}this.updateDomPosition([this.position.lng,this.position.lat])}})");
- anchorOv=new Cls({map:map,position:new TMap.LatLng(a.lat,a.lon),n:a.n});
+ markerA=clearMarker(markerA);
+ var a=ANCHORS[C.anchor];if(!a)return;
+ markerA=new TMap.MultiMarker({map:map,styles:{a:{src:anchorIcon(a.n),anchor:{x:30,y:80}}},
+  geometries:[{id:"a",styleId:"a",position:new TMap.LatLng(a.lat,a.lon)}]});
+}
+function initMap(){
+ try{
+  if(typeof TMap==="undefined"||!TMap.Map||!TMap.MultiMarker)throw new Error("SDK unavailable");
+  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
+  window.__map=map;
+  map.on("zoom",refreshLayers);
+  refreshLayers();refreshAnchor();
+ }catch(e){
+  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
+ }
 }
 
 window.__rs=function(){if(map)map.setZoomAndCenter(10.6,new TMap.LatLng(30.20,120.22))};
-
-// ===== 全屏 =====
-window.__fs=function(){
- var w=document.getElementById("fsWrap");
- if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);document.getElementById("fsBtn").textContent="⛶";return}
- if(w.classList.contains("fakefs")){w.classList.remove("fakefs");document.getElementById("fsBtn").textContent="⛶";return}
- var req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
- if(req){try{var p=req.call(document.documentElement);if(p&&p.catch)p.catch(function(){w.classList.add("fakefs")})}catch(e){w.classList.add("fakefs")}}else{w.classList.add("fakefs")}
- document.getElementById("fsBtn").textContent="✕";
-};
-document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement)document.getElementById("fsBtn").textContent="⛶"});
-
-// ===== 启动 =====
 window.__bootLog=["boot@"+document.readyState];
 function boot(){
  var errs=[];
@@ -391,61 +458,13 @@ function boot(){
  setTimeout(function(){
   window.__bootLog.push("timer@80 TMap="+(typeof TMap)+" Map="+(typeof (window.TMap&&TMap.Map)));
   try{
-   if(typeof TMap!=="undefined"&&TMap.Map){window.__bootLog.push("calling initMap");initMap();window.__bootLog.push("initMap done kids="+document.getElementById("tmap").children.length)}
-   else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 未加载（检查网络/白名单）<br>面板功能不受影响</div>';window.__bootLog.push("noSDK")}
+   if(typeof TMap!=="undefined"&&TMap.Map){window.__bootLog.push("calling initMap");initMap();window.__bootLog.push("initMap done")}
+   else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 未加载（检查网络/白名单）<br>面板功能不受影响</div>'}
   }catch(e){window.__bootLog.push("timer ERR:"+e.message)}
  },80);
  window.__bootLog.push("boot registered");
 }
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){boot();window.__bootLog.push("boot via DCL")})}else{boot();window.__bootLog.push("boot immediate")}
-var map=null,bubbleOvs=[],pinOvs=[],anchorOv=null;
-function iwCloseAll(list){list.forEach(function(o){o.close()});list.length=0}
-function bubbleDiv(r){
- return '<div class="tmap-bubble" onclick="window.__blk(\''+r.name+'\')"><div class="t1">'+r.name+" "+r.items.length+'个</div><div class="t2">最优 '+r.best.total.toFixed(2)+" · "+r.best.n+" "+r.best.price[0]+"-"+r.best.price[1]+"万</div></div>";
-}
-function pinDiv(o){
- return '<div class="tmap-pin" onclick="window.__pnk('+o.id+')"><div class="dot"></div><div class="lbl">'+o.n+" "+Math.round((o.price[0]+o.price[1])/2)+"万</div></div>";
-}
-window.__blk=function(name){
- var r=regions.find(function(x){return x.name===name});if(!r||!map)return;
- var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
- var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
- map.setCenter(new TMap.LatLng(lat,lng));map.setZoom(14);
- curRegion=name;openPanel();renderPanel("opt");
-};
-window.__pnk=function(id){
- var o=ALL.find(function(x){return x.id===id});if(!o)return;
- curRegion=o.region;openPanel();renderPanel("opt");
-};
-function refreshLayers(){
- if(!map)return;
- var z=map.getZoom();
- iwCloseAll(bubbleOvs);iwCloseAll(pinOvs);
- if(z>=13.5){
-  regions.forEach(function(r){r.items.forEach(function(it){
-   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(it.lat,it.lon),content:pinDiv(it),offset:{x:0,y:-6},autoClose:false});
-   iw.open();pinOvs.push(iw);
-  })});
- }else{
-  regions.forEach(function(r){
-   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
-   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
-   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(lat,lng),content:bubbleDiv(r),offset:{x:0,y:-6},autoClose:false});
-   iw.open();bubbleOvs.push(iw);
-  });
- }
-}
-function initMap(){
- try{
-  if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
-  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
-  window.__map=map;
-  map.on("zoom",refreshLayers);
-  refreshLayers();refreshAnchor();
- }catch(e){
-  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
- }
-}
 })();
 </script>
 </body>
