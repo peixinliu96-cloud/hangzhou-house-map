@@ -89,7 +89,7 @@ var MEASURED={"中兴和园|wangyi":{car:16},"滨康二苑|haikang":{metro:34},"
 var RAW=[
 ["义桥","悦风荷锦庭",120.20,30.13,[5,3,4,4,2,4,5,3],"首选：无硬伤，万科物业在涨",123,131,0],
 ["义桥","万科江湾城",120.22,30.12,[4,3,5,4,2,2,5,4],"108-137万+流速，比悦风小10㎡",108,137,0],
-["义桥","东旭府",120.18,30.11,[4,3,5,2,2,1,3,4],"接飞刀：砍到1.1万内才成立",100,108,0],
+["义桥","东旭府",120.1958,30.0844,[4,3,5,2,2,1,3,4],"接飞刀：砍到1.1万内才成立",100,108,0],
 ["义桥","御景蓝湾",120.16,30.10,[3,3,2,5,2,2,2,4],"流速王靠-19%降价，回迁混居",140,172,0],
 ["义桥","绿都金域三江",120.14,30.09,[1,3,5,1,2,2,3,3],"90-95万最低单价但1300天库存癌",90,95,0],
 ["临浦","德信临望宸府",120.25,30.16,[5,3,5,2,2,1,4,4],"价格武器，避免商业36min",103,130,0],
@@ -418,11 +418,27 @@ function refreshAnchor(){
  anchorOv.open();
 }
 // 点地图空白处重建气泡层（复活被×关闭的气泡）
+window.__blk=function(name){
+ var r=regions.find(function(x){return x.name===name});
+ if(!r)return;
+ var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+ var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+ if(map){map.setCenter(new TMap.LatLng(lat,lng));map.setZoom(14)}
+ curRegion=name;curOptionId=null;openPanel();renderPanel("opt");
+};
+window.__pnk=function(id){
+ var o=ALL.find(function(x){return x.id===id});
+ if(!o)return;
+ if(map){map.setCenter(new TMap.LatLng(o.lat,o.lon));map.setZoom(16)}
+ curRegion=o.region;curOptionId=o.id;openPanel();renderPanel("opt");
+};
 function initMap(){
  try{
   if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
-  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
+  applyGeoCache();
+  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.09,120.22),zoom:10.6,minZoom:9,maxZoom:17});
   window.__map=map;
+  setTimeout(autoGeocodeAll,1500);
   map.on("zoom",refreshLayers);
   map.on("click",refreshLayers);
   refreshLayers();refreshAnchor();
@@ -431,6 +447,55 @@ function initMap(){
  }
 }
 
+
+// ===== 坐标自校正：腾讯地理编码，结果存 localStorage =====
+var GEO_KEY="CJDBZ-CZ76H-ESPDQ-W2FND-R4V77-ZLFLO";
+function loadGeoCache(){try{return JSON.parse(localStorage.getItem("hz_geocode_v1")||"{}")}catch(e){return{}}}
+function saveGeoCache(c){try{localStorage.setItem("hz_geocode_v1",JSON.stringify(c))}catch(e){}}
+function geoOne(name,cb){
+ var cbName="__gc"+Math.round(Math.random()*1e6);
+ window[cbName]=function(res){
+  try{
+   if(res&&res.status===0&&res.result&&res.result.location){
+    cb(res.result.location.lat,res.result.location.lng);
+   }
+  }catch(e){}
+  try{delete window[cbName]}catch(e){}
+ };
+ var s=document.createElement("script");
+ s.src="https://ws.lbs.qq.com/ws/geocoder/v1/?address="+encodeURIComponent("杭州市"+name)+"&key="+GEO_KEY+"&callback="+cbName;
+ s.onerror=function(){};
+ document.body.appendChild(s);
+ setTimeout(function(){try{delete window[cbName]}catch(e){}},6000);
+}
+function applyGeoCache(){
+ var cache=loadGeoCache();var changed=false;
+ ALL.forEach(function(o){
+  if(cache[o.n]){o.lat=cache[o.n][0];o.lon=cache[o.n][1];changed=true}
+ });
+ if(changed){
+  regions.forEach(function(r){
+   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+  });
+  if(map){refreshLayers();refreshAnchor()}
+ }
+}
+function autoGeocodeAll(){
+ var i=0;
+ function next(){
+  if(i>=ALL.length)return;
+  var o=ALL[i];var done=false;
+  geoOne(o.n,function(lat,lng){
+   if(done)return;done=true;
+   o.lat=Math.round(lat*1e5)/1e5;o.lon=Math.round(lng*1e5)/1e5;
+   if(map)refreshLayers();
+   i++;setTimeout(next,120);
+  });
+  setTimeout(function(){if(!done){done=true;i++;next()}},2500);
+ }
+ next();
+}
 window.__rs=function(){if(map)map.setZoomAndCenter(10.6,new TMap.LatLng(30.20,120.22))};
 window.__bootLog=["boot@"+document.readyState];
 function boot(){
