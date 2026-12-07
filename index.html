@@ -1,15 +1,4 @@
 <!DOCTYPE html>
-function initMap(){
- try{
-  if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
-  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
-  map.on("zoom",refreshLayers);
-  refreshLayers();refreshAnchor();
- }catch(e){
-  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
- }
-}
-
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
