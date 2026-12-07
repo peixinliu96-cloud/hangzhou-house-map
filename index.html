@@ -276,9 +276,9 @@ function lmList(cat){
  var nm={edu:"教育",trans:"交通",med:"医疗",life:"生活"}[cat];
  var kw={edu:"学校",trans:"地铁站",med:"医院",life:"商场"}[cat];
  var r=regions.find(function(x){return x.name===curRegion})||regions[0];
- var c=r.items[0];
+ var c=ALL.find(function(x){return x.id===curOptionId})||r.items[0];
  var h='<div style="font-size:13px;font-weight:600;margin:2px 0 4px">'+nm+'配套 · 腾讯POI实测距离</div><div id="poiLoading" style="font-size:12px;color:var(--t3);padding:8px 0">检索中…</div>';
- var cacheKey=cat+"|"+curRegion;
+ var cacheKey=cat+"|"+(curOptionId||curRegion);
  if(poiCache[cacheKey]){
   document.getElementById("panelBody").addEventListener("DOMNodeInserted",function once(){
    this.removeEventListener("DOMNodeInserted",once);
@@ -319,12 +319,16 @@ var body=a==="calc"?calcPanel():a==="commute"?commutePanel():a!=="opt"?lmList(a)
    row.nextElementSibling.style.display=row.nextElementSibling.style.display==="none"?"block":"none";
    var oid=parseInt(row.getAttribute("data-oid"));
    var o=ALL.find(function(x){return x.id===oid});
-   if(o&&map&&TMap){map.setCenter(new TMap.LatLng(o.lat,o.lon));if(map.getZoom()<14)map.setZoom(15)}
+   if(o){
+    curOptionId=o.id;curRegion=o.region;
+    if(map&&TMap){map.setCenter(new TMap.LatLng(o.lat,o.lon));map.setZoom(16)}
+    if(["edu","trans","med","life"].indexOf(curTab)>=0)renderPanel(curTab);
+   }
   });
  });
 }
 function openPanel(){setSheet("mid")}
-var sheetState="low";
+var sheetState="low",curOptionId=null;
 function setSheet(s){
  sheetState=s;
  var vh=window.innerHeight||844;
