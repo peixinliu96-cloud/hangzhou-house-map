@@ -457,6 +457,12 @@ function boot(){
  step(function(){renderCondbar()},"condbar");
  step(function(){bindConds()},"bind");
  step(function(){renderPanel("opt")},"panel");
+ step(function(){
+  var sheet=document.getElementById("sheet");
+  ["touchstart","touchmove","touchend","touchcancel","wheel","gesturestart","gesturechange","pointerdown","pointermove"].forEach(function(t){
+   sheet.addEventListener(t,function(e){e.stopPropagation()},{passive:true});
+  });
+ },"sheet-guard");
  if(errs.length){
   var eb=document.createElement("div");
   eb.style.cssText="position:fixed;top:6px;left:10px;right:10px;background:#D5495C;color:#fff;padding:8px 12px;font-size:12px;z-index:999;border-radius:8px;font-family:var(--sans)";
