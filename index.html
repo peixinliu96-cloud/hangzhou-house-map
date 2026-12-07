@@ -20,10 +20,12 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
 .header{padding:8px 4px 10px}
 .header h1{font-size:19px;font-weight:700}
 .header p{font-size:12px;color:var(--kimi-color-text-tertiary);margin-top:2px}
+
+.fakefs{position:fixed;inset:0;z-index:200;background:var(--kimi-color-background)!important;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:0!important}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="fsWrap">
   <div class="header">
     <h1>杭州购房决策地图</h1>
     <p>预算 150–170 万 · 成交口径 · 37 选项八维加权 · 数据截至 2026-12-07</p>
@@ -565,6 +567,22 @@ window.__submitEntry=function(){
  ENTRY={name:'',region:o.region,lon:o.lon,lat:o.lat,pmin:100,pmax:130,s:[3,3,3,3,3,3,3,3],qa:{}};
 };
 
+window.__fs=function(){
+ var w=document.getElementById('fsWrap');
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+  (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  document.getElementById('fsBtn').textContent='⛶';return;
+ }
+ if(w.classList.contains('fakefs')){w.classList.remove('fakefs');document.getElementById('fsBtn').textContent='⛶';return}
+ var req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+ if(req){
+  try{var p=req.call(document.documentElement);if(p&&p.catch)p.catch(function(){w.classList.add('fakefs')})}catch(e){w.classList.add('fakefs')}
+ }else{w.classList.add('fakefs')}
+ document.getElementById('fsBtn').textContent='✕';
+};
+document.addEventListener('fullscreenchange',function(){
+ if(!document.fullscreenElement)document.getElementById('fsBtn').textContent='⛶';
+});
 renderCondbar();drawAnchor('haikang');curR=regions[0];renderPanel('opt');apply();
 })();
 </script>
