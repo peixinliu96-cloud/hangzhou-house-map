@@ -384,82 +384,47 @@ document.getElementById("profile").addEventListener("click",function(e){
 
 // ===== 腾讯地图 =====
 function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
-var map=null,markerB=null,markerP=null,markerA=null;
-function rr(x,a,b,w,hh,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+hh,r);x.arcTo(a+w,b+hh,a,b+hh,r);x.arcTo(a,b+hh,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function bubbleIcon(t1,t2){
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="260" height="96">'
-  +'<path d="M4 18 Q4 4 18 4 H242 Q256 4 256 18 V60 Q256 74 242 74 H142 L130 90 L118 74 H18 Q4 74 4 60 Z" fill="#ffffff" stroke="#E4E4E9" stroke-width="2"/>'
-  +'<text x="18" y="38" font-size="22" font-weight="700" fill="#202027" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t1)+'</text>'
-  +'<text x="18" y="64" font-size="17" fill="#8B8B94" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t2)+'</text></svg>';
- return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
-}
-function pinIcon(t1,t2){
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="150" height="118">'
-  +'<circle cx="75" cy="34" r="26" fill="#E5483D" stroke="#fff" stroke-width="5"/>'
-  +'<path d="M62 54 L75 74 L88 54 Z" fill="#E5483D"/>'
-  +'<circle cx="75" cy="34" r="9" fill="#fff"/>'
-  +'<rect x="6" y="80" width="138" height="30" rx="9" fill="#fff" stroke="#E4E4E9" stroke-width="1.5"/>'
-  +'<text x="75" y="93" font-size="16" font-weight="700" fill="#202027" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t1)+'</text>'
-  +'<text x="75" y="107" font-size="13" fill="#8B8B94" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t2)+'</text></svg>';
- return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
-}
-function anchorIcon(n){
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="60">'
-  +'<circle cx="30" cy="30" r="18" fill="rgba(74,127,225,.25)" stroke="#4A7FE1" stroke-width="4"/>'
-  +'<circle cx="30" cy="30" r="8" fill="#4A7FE1"/>'
-  +'<rect x="56" y="10" width="118" height="40" rx="10" fill="rgba(17,24,39,.9)"/>'
-  +'<text x="70" y="36" font-size="17" font-weight="700" fill="#fff" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(n)+'</text></svg>';
- return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
-}
-function clearMarker(m){if(m){m.setMap(null)}return null}
+var map=null,bubbleOvs=[],pinOvs=[],anchorOv=null;
+function iwCloseAll(list){list.forEach(function(o){o.close()});list.length=0}
 function refreshLayers(){
  if(!map)return;
- markerB=clearMarker(markerB);markerP=clearMarker(markerP);
- var z=map.getZoom();var styles={},geos=[];
+ var z=map.getZoom();
+ iwCloseAll(bubbleOvs);iwCloseAll(pinOvs);
  if(z>=13.5){
   regions.forEach(function(r){r.items.forEach(function(it){
-   var sid="s"+it.id;
-   styles[sid]={src:pinIcon(it.n,Math.round((it.price[0]+it.price[1])/2)+"万"),anchor:{x:75,y:8}};
-   geos.push({id:"p"+it.id,styleId:sid,position:new TMap.LatLng(it.lat,it.lon)});
+   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(it.lat,it.lon),
+    content:'<div class="tmap-pin" onclick="window.__pnk('+it.id+')"><div class="dot"></div><div class="lbl">'+it.n+" "+Math.round((it.price[0]+it.price[1])/2)+'万</div></div>',
+    offset:{x:0,y:-6},autoClose:false});
+   iw.open();pinOvs.push(iw);
   })});
-  markerP=new TMap.MultiMarker({map:map,styles:styles,geometries:geos});
-  markerP.on("click",function(e){
-   var o=ALL.find(function(x){return "p"+x.id===e.geometry.id});
-   if(o){curRegion=o.region;openPanel();renderPanel("opt")}
-  });
  }else{
   regions.forEach(function(r){
-   var sid="s"+r.name;
-   styles[sid]={src:bubbleIcon(r.name+" "+r.items.length+"个","最优 "+r.best.total.toFixed(2)+" · "+r.best.price[0]+"-"+r.best.price[1]+"万"),anchor:{x:130,y:16}};
    var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
    var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
-   geos.push({id:"b"+r.name,styleId:sid,position:new TMap.LatLng(lat,lng)});
-  });
-  markerB=new TMap.MultiMarker({map:map,styles:styles,geometries:geos});
-  markerB.on("click",function(e){
-   var r=regions.find(function(x){return "b"+x.name===e.geometry.id});
-   if(!r)return;
-   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
-   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
-   map.setCenter(new TMap.LatLng(lat,lng));map.setZoom(14);
-   curRegion=r.name;openPanel();renderPanel("opt");
+   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(lat,lng),
+    content:'<div class="bubbleW" onclick="window.__blk(\''+r.name+'\')"><div class="t1">'+r.name+" "+r.items.length+'个</div><div class="t2">最优 <span class=score>'+r.best.total.toFixed(2)+"</span> · "+r.best.n+" "+r.best.price[0]+"-"+r.best.price[1]+'万</div></div>',
+    offset:{x:0,y:-6},autoClose:false});
+   iw.open();bubbleOvs.push(iw);
   });
  }
 }
 function refreshAnchor(){
  if(!map)return;
- markerA=clearMarker(markerA);
+ if(anchorOv){anchorOv.close();anchorOv=null}
  var a=ANCHORS[C.anchor];if(!a)return;
- markerA=new TMap.MultiMarker({map:map,styles:{a:{src:anchorIcon(a.n),anchor:{x:30,y:80}}},
-  geometries:[{id:"a",styleId:"a",position:new TMap.LatLng(a.lat,a.lon)}]});
+ anchorOv=new TMap.InfoWindow({map:map,position:new TMap.LatLng(a.lat,a.lon),
+  content:'<div class="tmap-anchor"><div class="ring"></div><div class="core"></div><div class="albl">'+a.n+'</div></div>',
+  offset:{x:0,y:-6},autoClose:false});
+ anchorOv.open();
 }
+// 点地图空白处重建气泡层（复活被×关闭的气泡）
 function initMap(){
  try{
-  if(typeof TMap==="undefined"||!TMap.Map||!TMap.MultiMarker)throw new Error("SDK unavailable");
+  if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
   map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
   window.__map=map;
   map.on("zoom",refreshLayers);
+  map.on("click",refreshLayers);
   refreshLayers();refreshAnchor();
  }catch(e){
   document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
