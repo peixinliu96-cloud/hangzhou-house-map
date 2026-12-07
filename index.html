@@ -259,17 +259,17 @@ function renderCondbar(){
  condbar.innerHTML=CONDS.map(function(c){
   var set=(c[0]==='anchor')||C[c[0]]>0;
   return '<div onclick="window.__cd(\''+c[0]+'\')" style="display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:12px;font-size:12px;cursor:pointer;white-space:nowrap;'
-   +(activeCond===c[0]?'background:var(--kimi-color-background);border:1.5px solid var(--kimi-chart-1);color:var(--kimi-chart-1);font-weight:600;':(set?'background:color-mix(in srgb, var(--kimi-chart-1) 14%, transparent);color:var(--kimi-chart-1);font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)'))
+   +(activeCond===c[0]?'background:var(--kimi-color-background);border:1.5px solid var(--kimi-chart-1);color:var(--kimi-chart-1);font-weight:600;':(set?'background:#E8EFFC;color:#2B5CB8;font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)'))
    +'"><span style="font-size:14px">'+c[1]+'</span><span>'+c[2]+'</span><span style="font-size:11px;opacity:.8">'+cSummary(c[0])+'</span><span style="font-size:10px;opacity:.6">▾</span></div>';
  }).join('');
  renderCondpanel();
 }
 function condChip(html,onclick,on){
- return '<div onclick="'+onclick+'" style="padding:6px 13px;border-radius:12px;font-size:13px;cursor:pointer;white-space:nowrap;'+(on?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);color:var(--kimi-color-text-secondary)')+'">'+html+'</div>';
+ return '<div onclick="'+onclick+'" style="padding:6px 13px;border-radius:12px;font-size:13px;cursor:pointer;white-space:nowrap;'+(on?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:#FFFFFF;border:1px solid #E4E4E9;color:#565660')+'">'+html+'</div>';
 }
 function renderCondpanel(){
  if(!activeCond){condpanel.style.display='none';condpanel.innerHTML='';return}
- var inner='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--kimi-color-background-secondary);border-radius:12px;">';
+ var inner='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:#F3F3F6;border-radius:12px;">';
  if(activeCond==='anchor'){
   inner+='<span style="font-size:13px;color:var(--kimi-color-text-secondary)">工作地点</span><select onchange="window.__cv(\'anchor\',this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--kimi-color-border);font-size:13px;background:var(--kimi-color-background);flex:1;min-width:180px">'
    +Object.keys(ANCHORS).map(function(k){return '<option value="'+k+'"'+(C.anchor===k?' selected':'')+'>'+ANCHORS[k].n+'</option>'}).join('')+'</select>';
