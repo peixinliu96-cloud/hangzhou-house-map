@@ -277,8 +277,8 @@ function curDimVal(dim){
 }
 function renderCondbar(){
  var ds=document.getElementById('dimSel'),vs=document.getElementById('valSel');
- ds.innerHTML=DIM_DEFS.map(function(d){return '<option value="'+d[0]+'">'+d[1]+'</option>'}).join('');
  var dim=ds.value||'anchor';
+ if(!ds.options.length){ds.innerHTML=DIM_DEFS.map(function(d){return '<option value="'+d[0]+'">'+d[1]+'</option>'}).join('');dim=ds.value}
  vs.innerHTML=valOptions(dim).map(function(o){return '<option value="'+o[0]+'"'+(String(curDimVal(dim))===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
  ds.onchange=function(){renderCondbar()};
  vs.onchange=function(){
