@@ -375,6 +375,7 @@ function optList(){
    +'<span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
    +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it[0]+'</div><div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it[4]+'</div></div>'
    +badge(it)
+   +'<span onclick="event.stopPropagation();window.__prof(\''+it[0]+'\')" style="font-size:12px;color:var(--kimi-chart-1);cursor:pointer;white-space:nowrap;font-weight:600">底细→</span>'
    +'<span style="font-size:12px;color:var(--kimi-color-text-quaternary)">▾</span></div>'
    +'<div style="display:none;padding:2px 2px 10px;"><div style="display:flex;gap:12px;align-items:center;">'+radarSVG(it[3])+'<div style="flex:1;">';
   it[3].forEach(function(v,i2){h2+='<div style="display:flex;align-items:center;gap:8px;margin:2.5px 0;"><span style="width:44px;font-size:11px;color:var(--kimi-color-text-tertiary);">'+DIMS[i2]+'</span><div style="flex:1;height:8px;background:var(--kimi-color-background-secondary);border-radius:4px;overflow:hidden;"><div style="width:'+(v/5*100)+'%;height:100%;background:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-quaternary)'))+';border-radius:4px;"></div></div><span style="width:12px;font-size:12px;text-align:right;color:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-secondary)'))+'">'+v+'</span></div>'});
@@ -391,6 +392,83 @@ function renderPanel(a){
 function openPanel(){panelOpen=true;panel.style.display='block';handleTxt.textContent='▾ 收起面板看全图'}
 window.__toggle=function(){panelOpen=!panelOpen;panel.style.display=panelOpen?'block':'none';handleTxt.textContent=panelOpen?'▾ 收起面板看全图':'▴ 展开选项面板'};
 window.__t=function(t){renderPanel(t)};
+
+var PROFILES={
+"悦风荷锦庭":{groups:[
+ ["身份档案",[["建成/规模","2021年交付 · 1329户 23栋 · 容积率2.5"],["权属","国有出让 · 纯商品房 · 无回迁混居"],["物业","万科物业 3.2元/㎡ · 业主评价零负面(人车分流/泳池/车位1:1.7)"]]],
+ ["价格底牌",[["剪刀差","挂牌1.86万 vs 成交1.35万 · 水分27%"],["砍幅","近6月平均砍幅 8.8% · 最快10天成交"],["代表成交","95.68㎡高→123.8万(10天) · 108.26㎡中→138万 · 四居125.52㎡→180万"],["长挂牌","在售52套全部挂牌1100天+ · 143万那套从220万降下来的"]]],
+ ["交易制度",[["税费","满二仅6/52套确认(增值税风险) · 包税房源:无"],["银行","杭州银行义桥支行/萧山湖商村镇银行在周边"],["中介费","待核(杭州常规2-3%)"]]],
+ ["配套实测",[["学校","渔浦小学(系统已核) · 初中待核 · 义桥实验学校步行19分"],["商业","义桥星天地步行19分 · 肯德基/麦当劳/星巴克1公里内"],["医疗","许贤医院(镇级)"]]],
+ ["风险与待核",[["硬伤","无"],["待核","对口初中 · 满二房源清单 · 中介费"]]]]},
+"万科江湾城":{groups:[
+ ["身份档案",[["建成/规模","2017-2019年 · 2062户 14栋 · 容积率2.5"],["权属","商品房为主 · 含少量使用权字段(逐套验) · 别名锦浦江岸公寓"],["物业","万科物业 2.7元"]]],
+ ["价格底牌",[["剪刀差","挂牌2.01万 vs 成交1.54万 · 水分30.5%"],["砍幅","13-16% · 案例:155万→108.8万(1170天) · 152万→110万(40天)"],["流速","月2-3套 · 近3月7套(0/4/3)"]]],
+ ["配套实测",[["学校","三江小学(与东旭府同校)"],["地铁","18号线渔浦站794米(在建)"],["商业","镇级"]]],
+ ["风险与待核",[["硬伤","用途字段含公寓/底商 · 使用权房源待排"],["投诉","停车紧张 · 地面两侧停车 · 地铁未通"]]]]},
+"滨旭府":{groups:[
+ ["身份档案",[["建成/规模","2023年建成 · 1546户 18栋 · 容积率2.6"],["权属","70年纯商品房 · 无回迁"],["物业","滨江旭辉(物业费待核)"]]],
+ ["价格底牌",[["剪刀差","挂牌2.12万 vs 成交1.60万 · 水分25%"],["砍幅","平均10.5% · 极端:199万→145万(-27%) · 最快2天"],["代表成交","97㎡低→158万(2天) · 96.51㎡高精装→162万 · 98.35㎡中→168万"],["在售","34套三房全部挂牌785-1054天 · 带看0次是常态"]]],
+ ["交易制度",[["税费","满二8/10套 · 满二唯一6套 · 税费近零"],["学校","新塘小学/新桐初中(系统已核)"]]],
+ ["风险与待核",[["硬伤","无"],["待核","物业费 · 医院/商业口径 · 开盘价(算浮亏)"]]]]},
+"江湘云庐":{groups:[
+ ["身份档案",[["建成/规模","2025年交付 · 1256户 18栋 · 容积率2.5"],["权属","⚠️ 三种字段并存(回迁/商品房/拆迁安置房) · 18栋无纯商品房楼栋 · 每套必验产权证"],["物业","绿城(业主点评口径)"]]],
+ ["价格底牌",[["剪刀差","挂牌1.95万 vs 成交1.48万 · 水分24%"],["砍幅","平均20.2%(五盘最深) · 最快1天(175→110万)"],["规律","系统官方:挂牌3个月明显调价 · 半年空间显著放大——只砍挂180天+"],["流速","月成交6→3→2退潮中 · 11月新增挂牌26套"]]],
+ ["交易制度",[["税费","⚠️ 前20条样本满二0套 · 100%不满二 · 增值税5.3%≈7-9万"],["限售","回迁部分上市限制年限:待核(唯一能杀死交易的雷)"],["学校","系统无对口记录 · 城南初中步行10分≠对口"]]],
+ ["配套实测",[["医院","浙二总部步行24分钟(1609米)——宣传"900米"打假"],["地铁","15号线亚太路站619米(宣传200米打假) · 2028年通车"],["商业","桥头陈菜场步行14分 · 大型商业=规划"]]],
+ ["风险与待核",[["硬伤","不满二100% · 权属三混合 · 全毛坯"],["待核","限售年限 · 对口学校 · 车位真实配比(602个/1256户=1:0.48)"]]]]},
+"德信临望宸府":{groups:[
+ ["身份档案",[["建成/规模","2024年建成 · 687户 13栋"],["权属","纯商品房 · 民水民电"]]],
+ ["价格底牌",[["剪刀差","挂牌1.56万 vs 成交1.38万(11月)"],["走势","近6月:6月1.33→8月砸到1.08→11月回1.38万"],["近一年成交","三居6套103-130万 · 四居1套150万"]]],
+ ["配套实测",[["学校","东藩小学+临浦镇初级中学"],["商业","潮人汇商厦步行36分"],["倒挂验证","近6月成交均值1.25万 vs 临浦二手1.28万——无倒挂"]]],
+ ["风险与待核",[["硬伤","商业远 · 流速年7套"],["机会","全场次新最低成交带103-130万"]]]]},
+"东旭府":{groups:[
+ ["身份档案",[["建成/规模","2019-2020年 · 1555户 13栋 · 容积率2.5"],["权属","商品房(物业归属口径冲突:碧桂园vs万科点评)"],["车位","1800个地下 · 配比1:1.3"]]],
+ ["价格底牌",[["剪刀差","挂牌1.77万 vs 成交1.21万 · 水分31%(全场最大)"],["走势","⚠️ 连跌4月:6月1.54→11月1.21万(累计-21%)"],["流速","3→1→1萎缩 · 8月零成交"]]],
+ ["配套实测",[["学校","三江小学"],["商业","购物中心步行41分"],["租金","83-89㎡约2200-2400/月(租售比2.21%全场最低)"]]],
+ ["风险与待核",[["硬伤","连跌未止 · 商业41分 · 物业归属不明"],["投诉","外部停车少 · 无幼儿园 · 双门早晚高峰堵"],["用法","只有砍到1.1万内才成立(接飞刀位)"]]]]},
+"时光之宸":{groups:[
+ ["身份档案",[["建成/规模","2021-2022年 · 1652户 23栋 · 德信开发"],["权属","70年纯商品房"]]],
+ ["价格底牌",[["剪刀差","挂牌1.32万 vs 成交0.91万(11月)"],["极端成交","91.42㎡低楼层→70.4万(0.77万/㎡)"],["周期","中位145天(561天是个例)"],["11月","放量8套+价格新低——出逃形态"]]],
+ ["配套实测",[["学校","戴村镇小/镇中"],["商业",""滨南新城银泰"=规划"],["租金","约24.7元/㎡/月 · 租售比3.02%"]]],
+ ["风险与待核",[["硬伤","医院/商业全空 · 板块无产业"],["用法","100万内无压力的唯一解 · 或等再深砍"]]]]},
+"滨康二苑":{groups:[
+ ["身份档案",[["建成/规模","2005年 · 1315户 38栋 · 容积率2.1"],["权属","70年商品房 · 无回迁标注"],["物业","2023年底更换 · 新物业待核"]]],
+ ["价格底牌",[["剪刀差","挂牌2.64万 vs 成交2.40万(仅10%)"],["成交","近5个月零成交 · 近6月仅2套(7月)"],["198万那套","23号楼电梯中阳 · 228→198万(285天) · 全小区唯一带看(3次) · 谈价空间7万"]]],
+ ["配套实测",[["学校","科创小学(系统已核)"],["商业","龙湖滨康天街12.18开业(区域级)"],["地铁","5号线江晖路站实测743米(挂牌页389米打假)"]]],
+ ["风险与待核",[["硬伤","21年房龄 · 零流动性"],["用法","198万砍到185+翻新11万≈196万落地——非滨江不可才看"]]]]},
+"戈雅公寓":{groups:[
+ ["身份档案",[["建成/规模","贝壳主数据2007-2009年 · 49栋3195户 · 容积率1.7低密"],["权属","70年住宅(备案名大江之星式命名坑:仅备案名带公寓)"],["物业","中奥1.9元(点评出现彩虹物业口径冲突)"]]],
+ ["价格底牌",[["剪刀差","挂牌2.20万 vs 成交1.54万 · 水分30%"],["流速","近3月12套(4/3/5) · 带看755次/月环比+35%——全场最活跃"],["代表成交","89.76㎡精装→145万(-23%) · 109.68㎡挂牌33天165万(带看王)"]]],
+ ["配套实测",[["学校","湘滨小学"],["地铁","4号线三期黄山村站343米(在建)"],["休闲","江边步行5分"]]],
+ ["风险与待核",[["硬伤","房龄17-19年(踩你放弃线) · 2012后楼栋预算内0套"],["待核","物业归属 · 电梯更换资金"]]]]}
+};
+
+window.__prof=function(name){
+ var o=ALL.find(function(x){return x.n===name});
+ var d=document.getElementById('profile');
+ var p=PROFILES[name];
+ var h='<div style="max-width:640px;margin:0 auto;padding:12px 14px 40px;font-family:var(--kimi-font-sans)">'
+  +'<div onclick="document.getElementById(\'profile\').style.display=\'none\'" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--kimi-chart-1);cursor:pointer;padding:6px 0;font-weight:600">← 返回地图</div>'
+  +'<div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 2px;"><span style="font-size:21px;font-weight:700">'+name+'</span>'
+  +'<span style="font-size:15px;font-weight:700;color:'+col(o.total)+'">'+o.total.toFixed(2)+'</span></div>'
+  +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:10px;">'+o.region+' · 成交带 '+o.price[0]+'-'+o.price[1]+'万 · '+o.tip+'</div>'
+  +'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">'
+  +[['🚗'+commOf(o).car+'\'',commOf(o).best<=30?'var(--kimi-color-positive)':'var(--kimi-color-text-secondary)'],['总价'+Math.round((o.price[0]+o.price[1])/2)+'万','var(--kimi-chart-1)'],['房龄分'+o.sAge+'/5','var(--kimi-color-text-secondary)'],['流动性'+o.sLiq+'/5','var(--kimi-color-text-secondary)']].map(function(t){return '<span style="padding:3px 10px;border-radius:12px;font-size:12px;background:var(--kimi-color-background-secondary);color:'+t[1]+';font-weight:600">'+t[0]+'</span>'}).join('')+'</div>';
+ if(p){
+  p.groups.forEach(function(g){
+   h+='<div style="font-size:14px;font-weight:700;margin:14px 0 6px;padding-left:8px;border-left:3px solid var(--kimi-chart-1)">'+g[0]+'</div>';
+   g[1].forEach(function(qa){
+    h+='<div style="padding:7px 2px;border-top:1px solid var(--kimi-color-border);">'
+     +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:1px">'+qa[0]+'</div>'
+     +'<div style="font-size:13px;line-height:1.55">'+qa[1]+'</div></div>';
+   });
+  });
+ }else{
+  h+='<div style="font-size:13px;color:var(--kimi-color-text-tertiary);padding:12px 0;">该小区问答档案在 Excel 全量档案中（35 sheet），网页版先落 8 个重点小区；此小区基础数据见上方卡片，展开雷达图见列表页。</div>';
+ }
+ d.innerHTML=h+'</div>';d.style.display='block';d.scrollTop=0;
+};
+
 renderCondbar();drawAnchor('haikang');curR=regions[0];renderPanel('opt');apply();
 })();
 </script>
