@@ -29,6 +29,7 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
     <p>预算 150–170 万 · 成交口径 · 37 选项八维加权 · 数据截至 2026-12-07</p>
   </div>
 
+  <div onclick="window.__entry()" style="padding:5px 12px;border-radius:12px;font-size:12px;cursor:pointer;white-space:nowrap;background:var(--kimi-color-background-secondary);color:var(--kimi-chart-1);font-weight:600;border:1px dashed var(--kimi-chart-1)">✏️ 录入</div>
   <div id="condbar" style="display:flex;gap:6px;overflow-x:auto;padding:8px 2px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:6px;"></div>
   <div id="condpanel" style="display:none;margin-bottom:6px;"></div>
 
@@ -467,6 +468,101 @@ window.__prof=function(name){
   h+='<div style="font-size:13px;color:var(--kimi-color-text-tertiary);padding:12px 0;">该小区问答档案在 Excel 全量档案中（35 sheet），网页版先落 8 个重点小区；此小区基础数据见上方卡片，展开雷达图见列表页。</div>';
  }
  d.innerHTML=h+'</div>';d.style.display='block';d.scrollTop=0;
+};
+
+
+var QUESTIONS=[
+ ["建成年代/分期",1],["总户数/楼栋数/容积率",1],["物业/物业费",1],["土地性质/房屋用途",1],["权属(商品/安置/混合)",1],
+ ["在售套数",2],["近3月成交套数",2],["挂牌均价/成交均价",2],["主力户型挂牌明细",2],["挂牌时长分布",2],
+ ["近6月成交逐条",2],["挂牌-成交剪刀差",2],["满二/满五/包税",3],["长挂牌降价史",3],["同户型租金/租售比",2],
+ ["业主结构",2],["平均砍幅",2],["楼层价差",4],["楼栋位置(挡光/楼王)",4],["业主投诉/维修史",5],
+ ["银行按揭/首付",3],["限售/上市限制",3],["中介费",3],["对口学校/初中",5],["凶宅/查封记录",5]
+];
+var QGROUPS=["身份档案","价格底牌","交易制度","楼栋实况","风险与配套"];
+var ENTRY={name:'',region:'义桥',lon:120.20,lat:30.13,pmin:100,pmax:130,s:[3,3,3,3,3,3,3,3],qa:{}};
+function loadCustom(){try{var s=localStorage.getItem('hz_house_custom_v1');return s?JSON.parse(s):[]}catch(e){return[]}}
+function saveCustom(list){localStorage.setItem('hz_house_custom_v1',JSON.stringify(list))}
+// 启动时合并自定义数据
+(function(){var custom=loadCustom();custom.forEach(function(o){ALL.push(o)})})();
+if(loadCustom().length){regions.length=0;ALL.forEach(function(o){var r=regions.find(function(x){return x.name===o.region});if(!r){r={name:o.region,items:[],cross:false};regions.push(r)}r.items.push(o);o.total=o.total||Math.round(o.s.reduce(function(a,v,i){return a+v*[.25,.20,.20,.10,.08,.06,.06,.05][i]},0)*100)/100;r.cross=!!o.cross});regions.forEach(function(r){r.best=r.items.reduce(function(a,b){return a.total>b.total?a:b})})}
+
+window.__entry=function(){
+ var d=document.getElementById('entry');
+ var h='<div style="max-width:640px;margin:0 auto;padding:12px 14px 60px;font-family:var(--kimi-font-sans)">'
+  +'<div onclick="document.getElementById(\'entry\').style.display=\'none\'" style="font-size:13px;color:var(--kimi-chart-1);cursor:pointer;font-weight:600;padding:6px 0">← 返回地图</div>'
+  +'<div style="font-size:19px;font-weight:700;margin:4px 0 2px">录入新小区</div>'
+  +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:12px">25 问标准问卷 · 把贝壳 AI 的回答逐题贴入 · 提交后视图即时刷新并存本地</div>'
+  +'<div style="background:var(--kimi-color-background-secondary);border-radius:12px;padding:12px;margin-bottom:12px;">'
+  +'<div style="font-size:13px;font-weight:700;margin-bottom:8px">基本信息</div>'
+  +'<input id="eName" placeholder="小区名称（必填）" value="'+ENTRY.name+'" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:14px;margin-bottom:8px;box-sizing:border-box">'
+  +'<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><select id="eRegion" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px;background:var(--kimi-color-background)">'
+  +regions.map(function(r){return '<option'+(ENTRY.region===r.name?' selected':'')+'>'+r.name+'</option>'}).join('')+'</select>'
+  +'<label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--kimi-color-text-secondary)"><input type="checkbox" id="eCross"'+(ENTRY.cross?' checked':'')+'>过江</label></div>'
+  +'<div style="display:flex;gap:6px;margin-bottom:8px"><input id="eLon" type="number" step="0.001" value="'+ENTRY.lon+'" placeholder="经度" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"><input id="eLat" type="number" step="0.001" value="'+ENTRY.lat+'" placeholder="纬度" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"></div>'
+  +'<div onclick="window.__pickLoc()" id="pickBtn" style="padding:8px 12px;border-radius:9px;background:var(--kimi-color-background);border:1px solid var(--kimi-chart-1);color:var(--kimi-chart-1);font-size:13px;cursor:pointer;text-align:center;font-weight:600">📍 从地图点选位置（可选）</div>'
+  +'<div style="display:flex;gap:6px;margin-top:8px"><input id="ePmin" type="number" value="'+ENTRY.pmin+'" placeholder="成交下限(万)" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"><input id="ePmax" type="number" value="'+ENTRY.pmax+'" placeholder="成交上限(万)" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"></div></div>'
+  +'<div style="background:var(--kimi-color-background-secondary);border-radius:12px;padding:12px;margin-bottom:12px;"><div style="font-size:13px;font-weight:700;margin-bottom:8px">八维评分（1-5）</div><div style="display:flex;gap:5px;flex-wrap:wrap">'
+  +DIMS.map(function(dm,i){return '<div style="flex:1;min-width:70px;text-align:center"><div style="font-size:11px;color:var(--kimi-color-text-tertiary);margin-bottom:3px">'+dm+'</div><select id="eS'+i+'" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--kimi-color-border);font-size:13px;background:var(--kimi-color-background)">'+[1,2,3,4,5].map(function(v){return '<option'+(ENTRY.s[i]===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></div>'}).join('')+'</div></div>'
+  +'<div style="font-size:13px;font-weight:700;margin:4px 0 8px">25 问问卷 <span style="font-weight:400;color:var(--kimi-color-text-tertiary);font-size:12px">（AI 回答原文贴入，可只填知道的题）</span></div>';
+ var lastG=0;
+ QUESTIONS.forEach(function(q,i){
+  if(q[1]!==lastG){lastG=q[1];h+='<div style="font-size:12px;font-weight:700;color:var(--kimi-chart-1);margin:10px 0 4px;padding-left:7px;border-left:3px solid var(--kimi-chart-1)">'+QGROUPS[q[1]-1]+'</div>'}
+  h+='<div style="margin-bottom:4px"><div style="font-size:12px;color:var(--kimi-color-text-secondary);margin-bottom:2px">Q'+(i+1)+'. '+q[0]+'</div>'
+   +'<textarea id="eQ'+i+'" rows="2" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px;box-sizing:border-box;font-family:var(--kimi-font-sans);resize:vertical">'+((ENTRY.qa[i]||''))+'</textarea></div>';
+ });
+ h+='<div onclick="window.__submitEntry()" style="position:sticky;bottom:10px;margin-top:14px;padding:13px;border-radius:12px;background:var(--kimi-chart-1);color:#fff;font-size:15px;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(74,127,225,.4)">✓ 提交并刷新视图</div>'
+  +'<div id="customList" style="margin-top:14px"></div></div>';
+ d.innerHTML=h;d.style.display='block';d.scrollTop=0;renderCustomList();
+};
+function renderCustomList(){
+ var el=document.getElementById('customList');if(!el)return;
+ var list=loadCustom();
+ el.innerHTML='<div style="font-size:13px;font-weight:700;margin-bottom:6px">本地已录 '+list.length+' 个小区</div>'
+  +list.map(function(o,i){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px"><span style="flex:1">'+o.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+o.region+'</span></span><span onclick="window.__delCustom('+i+')" style="color:var(--kimi-color-danger);font-size:12px;cursor:pointer">删除</span></div>'}).join('')
+  +(list.length?'<div onclick="window.__exportCustom()" style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--kimi-color-positive);color:var(--kimi-color-positive);font-size:13px;text-align:center;cursor:pointer;font-weight:600">⬇️ 导出 JSON（发给我合并发布，全网上线）</div>':'');
+}
+window.__delCustom=function(i){var l=loadCustom();l.splice(i,1);saveCustom(l);location.reload()};
+window.__exportCustom=function(){
+ var blob=new Blob([JSON.stringify(loadCustom(),null,1)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='杭州购房-新增小区.json';a.click();
+};
+window.__pickLoc=function(){
+ document.getElementById('entry').style.display='none';
+ window.__picking=true;
+ var note=document.createElement('div');note.id='pickNote';
+ note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--kimi-color-text-primary);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:70;font-family:var(--kimi-font-sans)';
+ note.textContent='👆 点击地图设置小区位置（再点一次"录入"返回表单）';
+ document.body.appendChild(note);
+ svg.addEventListener('pointerdown',window.__pickHandler=function(e){
+  if(!window.__picking)return;
+  var p=svgPt(e);
+  ENTRY.lon=Math.round((119.90+p.x/100*0.80)*1000)/1000;
+  ENTRY.lat=Math.round((30.50-p.y/100*0.48)*1000)/1000;
+  window.__picking=false;document.getElementById('pickNote').remove();
+  svg.removeEventListener('pointerdown',window.__pickHandler);
+  window.__entry();
+ },{once:false});
+};
+window.__submitEntry=function(){
+ var name=document.getElementById('eName').value.trim();
+ if(!name){document.getElementById('eName').style.borderColor='var(--kimi-color-danger)';document.getElementById('eName').focus();return}
+ var s=[];for(var i=0;i<8;i++)s.push(parseInt(document.getElementById('eS'+i).value));
+ var qa={};for(var j=0;j<25;j++){var v=document.getElementById('eQ'+j).value.trim();if(v)qa[j]=v}
+ var total=Math.round(s.reduce(function(a,v,i){return a+v*[.25,.20,.20,.10,.08,.06,.06,.05][i]},0)*100)/100;
+ var o={id:'c'+Date.now(),n:name,region:document.getElementById('eRegion').value,cross:document.getElementById('eCross').checked?1:0,
+  lon:parseFloat(document.getElementById('eLon').value)||ENTRY.lon,lat:parseFloat(document.getElementById('eLat').value)||ENTRY.lat,
+  s:s,total:total,tip:'自定义录入 · 分数'+total.toFixed(2),
+  price:[parseInt(document.getElementById('ePmin').value)||100,parseInt(document.getElementById('ePmax').value)||130],
+  measured:null,qa:qa};
+ var list=loadCustom();list.push(o);saveCustom(list);
+ var r=regions.find(function(x){return x.name===o.region});
+ if(!r){r={name:o.region,items:[],cross:!!o.cross};regions.push(r)}
+ r.items.push(o);r.cross=!!o.cross;r.best=r.items.reduce(function(a,b){return a.total>b.total?a:b});
+ ALL.push(o);
+ document.getElementById('entry').style.display='none';
+ renderCondbar();renderPanel('opt');
+ alert('已录入：'+name+'\n本地已保存 · 点"录入"底部可导出 JSON 发给我合并发布');
+ ENTRY={name:'',region:o.region,lon:o.lon,lat:o.lat,pmin:100,pmax:130,s:[3,3,3,3,3,3,3,3],qa:{}};
 };
 
 renderCondbar();drawAnchor('haikang');curR=regions[0];renderPanel('opt');apply();
