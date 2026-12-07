@@ -29,21 +29,8 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
     <p>预算 150–170 万 · 成交口径 · 37 选项八维加权 · 数据截至 2026-12-07</p>
   </div>
 
-  <div style="position:relative;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:6px;cursor:pointer;">
-    <span style="font-size:15px;">🏢</span>
-    <span style="font-size:14px;color:var(--kimi-color-text-secondary);white-space:nowrap;">通勤到</span>
-    <span id="anchorName" style="font-size:14px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">海康威视（阡陌路）</span>
-    <span style="font-size:12px;color:var(--kimi-color-text-quaternary);">▾</span>
-    <select id="anchorSel" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;">
-      <option value="haikang">海康威视（滨江阡陌路）</option>
-      <option value="wangyi">网易大厦（滨江网商路）</option>
-      <option value="ali">阿里巴巴滨江园区</option>
-      <option value="huawei">华为杭研所（江陵路）</option>
-      <option value="jili">吉利钱塘基地（大江东）</option>
-      <option value="sjj">钱江世纪城</option>
-      <option value="cbd">钱江新城·市民中心（过江）</option>
-    </select>
-  </div>
+  <div id="condbar" style="display:flex;gap:6px;overflow-x:auto;padding:8px 2px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:6px;"></div>
+  <div id="condpanel" style="display:none;margin-bottom:6px;"></div>
 
   <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--kimi-color-border);">
     <svg id="mapsvg" viewBox="0 0 100 112" preserveAspectRatio="xMidYMid meet" style="width:100%;display:block;background:#FAFAFC;touch-action:none;cursor:grab;">
@@ -192,7 +179,7 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
     var cr=(ila-RIVER_LAT)*(a.lat-RIVER_LAT)<0;
     return {car:Math.round(d*1.35/24*60+8+(cr?12:0)),metro:Math.round(d*1.45/32*60+14+(cr?18:0)),cross:cr}}
   var ALL=[];regions.forEach(function(r){r.items.forEach(function(it){it.total=Math.round(total(it[3])*100)/100;ALL.push({n:it[0],region:r.name,cross:r.cross,lon:it[1],lat:it[2],s:it[3],total:it.total,tip:it[4],price:it[5]})});r.best=Math.max.apply(null,r.items.map(function(i){return i.total}))});
-  function commOf(it){var ak=document.getElementById('anchorSel').value;var m=MEASURED[it.n+'|'+ak];var e=commute(it.lon,it.lat,ak);
+  function commOf(it){var ak=(typeof C!=='undefined'&&C&&C.anchor)?C.anchor:'haikang';var m=MEASURED[it.n+'|'+ak];var e=commute(it.lon,it.lat,ak);
     var car=m&&m.car?m.car:e.car,metro=m&&m.metro?m.metro:e.metro;return {car:car,metro:metro,best:Math.min(car,metro),measured:!!m,cross:e.cross}}
 
   var ag=document.getElementById('anchorG');
@@ -249,141 +236,162 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
   var lmG=document.getElementById('lm');
   LM.forEach(function(l){lmG.appendChild(el('circle',{cx:px(l[1]),cy:py(l[2]),r:'1.2','data-rv':'1.05',fill:LMC[l[3]],opacity:'0.9','data-lv':(l[3]==='med'||l[3]==='life')?1:2}))});
 
-  var fstate={},cstate={},activeDim=null,curR=null,panelOpen=false,curTab='opt';
-  var toolrow=document.getElementById('toolrow'),inputrow=document.getElementById('inputrow');
-  var panel=document.getElementById('panelBody'),handleTxt=document.getElementById('handleTxt');
-  function hasCond(){return Object.keys(fstate).length>0||Object.keys(cstate).length>0}
-
-  function renderTools(){
-    var h='';
-    DIMS.forEach(function(d,i){
-      var on=fstate[i]!==undefined;
-      h+='<div onclick="window.__td('+i+')" style="padding:4px 12px;border-radius:12px;font-size:12px;cursor:pointer;white-space:nowrap;'+(on?'background:var(--kimi-color-positive);color:#fff;font-weight:600;':(activeDim===i?'background:var(--kimi-color-background);border:1px solid var(--kimi-chart-1);color:var(--kimi-chart-1);':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)'))+'">'+d+'</div>';
-    });
-    if(hasCond()){h+='<div onclick="window.__tc()" style="padding:4px 10px;border-radius:12px;font-size:12px;cursor:pointer;color:var(--kimi-color-danger);border:1px solid var(--kimi-color-danger);white-space:nowrap;">清除</div>'}
-    toolrow.innerHTML=h;renderInput();
-  }
-  function chip(html,onclick,on){return '<div onclick="'+onclick+'" style="padding:4px 12px;border-radius:12px;font-size:12px;cursor:pointer;white-space:nowrap;'+(on?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);color:var(--kimi-color-text-secondary)')+'">'+html+'</div>'}
-  function renderInput(){
-    if(activeDim===null){inputrow.style.display='none';inputrow.innerHTML='';return}
-    var h='<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:6px;background:var(--kimi-color-background-secondary);border-radius:10px;">';
-    if(activeDim===0){
-      h+='<span style="font-size:12px;color:var(--kimi-color-text-secondary);">房龄要求</span>'
-        +chip('≤5年(优先)',"window.__ts(0,5)",fstate[0]===5)+chip('5–10年(考虑)',"window.__ts(0,4)",fstate[0]===4)
-        +chip('10–15年(底线)',"window.__ts(0,2)",fstate[0]===2)+chip('不限',"window.__ts(0,0)",!fstate[0]);
-    }else if(activeDim===1){
-      h+='<span style="font-size:12px;color:var(--kimi-color-text-secondary);">到「'+ANCHORS[document.getElementById('anchorSel').value].n+'」≤</span>';
-      [[30,'30min'],[40,'40min'],[50,'50min'],[60,'60min']].forEach(function(o){h+=chip(o[1],"window.__tcset("+o[0]+")",cstate.commuteMin===o[0])});
-      h+=chip('不限',"window.__tcset(0)",!cstate.commuteMin);
-    }else if(activeDim===2){
-      h+='<span style="font-size:12px;color:var(--kimi-color-text-secondary);">总价≤</span>';
-      [[120,'120万'],[135,'135万'],[150,'150万'],[170,'170万']].forEach(function(o){h+=chip(o[1],"window.__tbset("+o[0]+")",cstate.budgetMax===o[0])});
-      h+=chip('不限',"window.__tbset(0)",!cstate.budgetMax);
-    }else{
-      h+='<span style="font-size:12px;color:var(--kimi-color-text-secondary);">'+DIMS[activeDim]+'要求</span>'
-        +chip('好(≥4分)',"window.__ts("+activeDim+",4)",fstate[activeDim]===4)
-        +chip('中(≥3分)',"window.__ts("+activeDim+",3)",fstate[activeDim]===3)
-        +chip('不限',"window.__ts("+activeDim+",0)",!fstate[activeDim]);
-    }
-    inputrow.innerHTML=h+'</div>';inputrow.style.display='block';
-  }
-  function passC(it){
-    if(cstate.commuteMin&&commOf(it).best>cstate.commuteMin)return false;
-    if(cstate.budgetMax&&(it.price[0]+it.price[1])/2>cstate.budgetMax)return false;
-    return true;
-  }
-  function condRows(){return ALL.filter(function(it){
-    if(!passC(it))return false;
-    return Object.keys(fstate).every(function(k){return it.s[k]>=fstate[k]});
-  }).sort(function(a,b){return b.total-a.total})}
-  function calcPanel(){
-    var rows=condRows();var tags=[];
-    if(fstate[0])tags.push('房龄'+(fstate[0]===5?'≤5年':fstate[0]===4?'5–10年':'10–15年'));
-    if(cstate.commuteMin)tags.push('通勤≤'+cstate.commuteMin+'min');
-    if(cstate.budgetMax)tags.push('总价≤'+cstate.budgetMax+'万');
-    Object.keys(fstate).forEach(function(k){if(+k!==0)tags.push(DIMS[k]+'≥'+fstate[k])});
-    var h='<div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0;">';
-    tags.forEach(function(t){h+='<span style="padding:3px 10px;border-radius:12px;font-size:12px;background:color-mix(in srgb, var(--kimi-chart-1) 15%, transparent);color:var(--kimi-chart-1);">'+t+'</span>'});
-    h+='</div>';
-    if(!rows.length){return h+'<div style="font-size:13px;color:var(--kimi-color-text-tertiary);padding:14px 0;">无符合全部条件的选项——条件互斥时，知道该放弃哪个也是筛选的价值</div>'}
-    var pmin=Math.min.apply(null,rows.map(function(r){return r.price[0]}));
-    var pmax=Math.max.apply(null,rows.map(function(r){return r.price[1]}));
-    var tmin=Math.min.apply(null,rows.map(function(r){return r.total}));
-    var tmax=Math.max.apply(null,rows.map(function(r){return r.total}));
-    h+='<div style="display:flex;gap:8px;margin:4px 0 8px;">'
-      +'<div style="flex:1;background:color-mix(in srgb, var(--kimi-chart-1) 8%, transparent);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:18px;font-weight:700;color:var(--kimi-chart-1);">'+rows.length+'<span style="font-size:12px;font-weight:400;">个</span></div><div style="font-size:11px;color:var(--kimi-color-text-tertiary);">符合条件的选项</div></div>'
-      +'<div style="flex:2;background:color-mix(in srgb, var(--kimi-color-positive) 8%, transparent);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:18px;font-weight:700;color:var(--kimi-color-positive);">'+pmin+'–'+pmax+'<span style="font-size:12px;font-weight:400;">万</span></div><div style="font-size:11px;color:var(--kimi-color-text-tertiary);">成交口径总价区间 · '+tmin.toFixed(2)+'–'+tmax.toFixed(2)+'分</div></div></div>';
-    rows.forEach(function(it){
-      var cm=commOf(it);
-      h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--kimi-color-border);"><span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
-        +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+it.region+(it.cross?'·过江':'')+'</span></div>'
-        +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it.tip+'</div></div>'
-        +'<div style="text-align:right;font-size:11px;color:var(--kimi-color-text-secondary);white-space:nowrap;">'+it.price[0]+'-'+it.price[1]+'万<br><span style="color:'+(cm.best<=30?'var(--kimi-color-positive)':(cm.best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)'))+'">🚗'+cm.car+"' 🚇"+cm.metro+'\''+(cm.measured?'★':'')+'</span></div></div>'});
-    return h;
-  }
-  function tabsHTML(a){var t=[['opt','选项'],['commute','通勤对比'],['edu','教育'],['trans','交通'],['med','医疗'],['life','生活']];
-    var h='<div style="display:flex;gap:4px;margin:2px 0 8px;overflow-x:auto;">';
-    t.forEach(function(x){h+='<div onclick="window.__t(\''+x[0]+'\')" style="padding:5px 12px;border-radius:14px;font-size:13px;cursor:pointer;white-space:nowrap;'+(x[0]===a?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)')+'">'+x[1]+'</div>'});
-    return h+'</div>'}
-  function radarSVG(sc){var cx=50,cy=50,R=38;
-    var pts=sc.map(function(v,i){var a=-Math.PI/2+i*Math.PI/4,r=R*v/5;return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');
-    var h='<svg viewBox="0 0 100 100" style="width:110px;flex-shrink:0;">';
-    [1,2,3,4,5].forEach(function(g2){var gp=[0,1,2,3,4,5,6,7].map(function(i){var a=-Math.PI/2+i*Math.PI/4;return (cx+R*g2/5*Math.cos(a)).toFixed(1)+','+(cy+R*g2/5*Math.sin(a)).toFixed(1)}).join(' ');
-      h+='<polygon points="'+gp+'" fill="none" stroke="var(--kimi-color-border)" stroke-width="0.5"/>'});
-    return h+'<polygon points="'+pts+'" fill="color-mix(in srgb, var(--kimi-chart-1) 35%, transparent)" stroke="var(--kimi-chart-1)" stroke-width="1.4"/></svg>'}
-  function commutePanel(){
-    var ak=document.getElementById('anchorSel').value;var a=ANCHORS[ak];var rows=[];
-    ALL.forEach(function(it){var cm=commOf(it);rows.push({n:it.n,region:it.region,car:cm.car,metro:cm.metro,measured:cm.measured,total:it.total,cross:cm.cross})});
-    rows.sort(function(x,y){return Math.min(x.car,x.metro)-Math.min(y.car,y.metro)});
-    var h='<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:4px;">到「'+a.n+'」· ★=实测</div>';
-    rows.forEach(function(r){var best=Math.min(r.car,r.metro);
-      var bc=best<=30?'var(--kimi-color-positive)':(best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)');
-      h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span style="min-width:30px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(r.total)+'">'+r.total.toFixed(2)+'</span>'
-        +'<div style="flex:1;"><div>'+r.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+r.region+'</span></div></div>'
-        +'<span style="font-size:12px;color:'+bc+';">🚗'+r.car+"' 🚇"+r.metro+'\''+(r.measured?'★':'')+(r.cross?' 过江':'')+'</span></div>'});
-    return h}
-  function lmList(cat){var nm={edu:'教育',trans:'交通',med:'医疗',life:'生活'};
-    var arr=LM.filter(function(l){return l[3]===cat}).map(function(l){return{n:l[0],d:Math.round(dist(curR.cx,curR.cy,l[1],l[2])*10)/10}}).sort(function(a,b){return a.d-b.d}).slice(0,6);
-    var h='<div style="font-size:13px;font-weight:600;margin:2px 0 4px;">'+nm[cat]+'配套 · 按直线距离</div>';
-    arr.forEach(function(x){h+='<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span>'+x.n+'</span><span style="color:var(--kimi-color-text-tertiary);">直线'+x.d+'km</span></div>'});
-    return h}
-  function optList(){
-    var rows=curR.items.slice().sort(function(a,b){return b.total-a.total});
-    var h='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:16px;font-weight:600;">'+curR.name+'</span><span style="font-size:12px;color:var(--kimi-color-text-tertiary);">'+(curR.cross?'过江板块 · ':'')+rows.length+'个选项</span></div>';
-    rows.forEach(function(it){
-      var cm=commOf({n:it[0],lon:it[1],lat:it[2]});
-      h+='<div style="border-top:1px solid var(--kimi-color-border);"><div onclick="var d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer;">'
-        +'<span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
-        +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it[0]+'</div><div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it[4]+'</div></div>'
-        +'<span style="font-size:11px;color:'+(cm.best<=30?'var(--kimi-color-positive)':(cm.best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)'))+';white-space:nowrap;">🚗'+cm.car+"' 🚇"+cm.metro+'\''+(cm.measured?'★':'')+'</span>'
-        +'<span style="font-size:12px;color:var(--kimi-color-text-quaternary)">▾</span></div>'
-        +'<div style="display:none;padding:2px 2px 10px;"><div style="display:flex;gap:12px;align-items:center;">'+radarSVG(it[3])+'<div style="flex:1;">';
-      it[3].forEach(function(v,i){h+='<div style="display:flex;align-items:center;gap:8px;margin:2.5px 0;"><span style="width:44px;font-size:11px;color:var(--kimi-color-text-tertiary);">'+DIMS[i]+'</span><div style="flex:1;height:8px;background:var(--kimi-color-background-secondary);border-radius:4px;overflow:hidden;"><div style="width:'+(v/5*100)+'%;height:100%;background:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-quaternary)'))+';border-radius:4px;"></div></div><span style="width:12px;font-size:12px;text-align:right;color:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-secondary)'))+'">'+v+'</span></div>'});
-      h+='</div></div></div></div>'});
-    return h}
-  function renderPanel(a){
-    curTab=a;var body;
-    if(hasCond()){body=calcPanel()}
-    else if(a==='commute'){body=commutePanel()}
-    else if(a!=='opt'){body=lmList(a)}
-    else{body=optList()}
-    panel.innerHTML=(hasCond()?'':tabsHTML(a))+body;
-  }
-  function openPanel(){panelOpen=true;panel.style.display='block';handleTxt.textContent='▾ 收起面板看全图'}
-  window.__toggle=function(){panelOpen=!panelOpen;panel.style.display=panelOpen?'block':'none';handleTxt.textContent=panelOpen?'▾ 收起面板看全图':'▴ 展开选项面板'};
-  window.__td=function(i){activeDim=(activeDim===i?null:i);renderTools()};
-  window.__ts=function(i,m){if(m===0){delete fstate[i]}else{fstate[i]=m}activeDim=null;renderTools();openPanel();renderPanel('opt')};
-  window.__tcset=function(m){if(m===0){delete cstate.commuteMin}else{cstate.commuteMin=m}renderTools();openPanel();renderPanel('opt')};
-  window.__tbset=function(m){if(m===0){delete cstate.budgetMax}else{cstate.budgetMax=m}renderTools();openPanel();renderPanel('opt')};
-  window.__tc=function(){fstate={};cstate={};activeDim=null;renderTools();renderPanel(curTab)};
-  window.__t=function(t){renderPanel(t)};
-  var sel=document.getElementById('anchorSel');
-  sel.addEventListener('change',function(){
-    document.getElementById('anchorName').textContent=sel.options[sel.selectedIndex].text;
-    drawAnchor(sel.value);renderTools();if(panelOpen)renderPanel(curTab);
-  });
-
-  drawAnchor('haikang');curR=regions[0];renderTools();renderPanel('opt');apply();
+  var C={anchor:'haikang',budget:0,ageMax:0,commMax:0,hosp:0,mall:0,school:0,liq:0};
+var activeCond=null;
+var curR=null,panelOpen=false,curTab='opt';
+var condbar=document.getElementById('condbar'),condpanel=document.getElementById('condpanel');
+var panel=document.getElementById('panelBody'),handleTxt=document.getElementById('handleTxt');
+function hasCond(){return C.budget>0||C.ageMax>0||C.commMax>0||C.hosp>0||C.mall>0||C.school>0||C.liq>0}
+var CONDS=[
+ ['anchor','🏢','公司'], ['commMax','⏱','通勤≤'], ['budget','💰','预算≤'], ['ageMax','📅','房龄≤'],
+ ['hosp','🏥','医院'], ['mall','🏬','商业'], ['school','🎓','学校'], ['liq','📈','流动性']
+];
+function cSummary(k){
+ if(k==='anchor')return ANCHORS[C.anchor].n;
+ if(k==='budget')return C.budget?C.budget+'万':'未设';
+ if(k==='ageMax')return C.ageMax?C.ageMax+'年':'未设';
+ if(k==='commMax')return C.commMax?C.commMax+'min':'未设';
+ var v=C[k];return v===4?'较高':v===3?'一般':'不限';
+}
+function renderCondbar(){
+ condbar.innerHTML=CONDS.map(function(c){
+  var set=(k==='anchor')||C[k]>0;
+  return '<div onclick="window.__cd(\''+c[0]+'\')" style="display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:12px;font-size:12px;cursor:pointer;white-space:nowrap;'
+   +(activeCond===c[0]?'background:var(--kimi-color-background);border:1.5px solid var(--kimi-chart-1);color:var(--kimi-chart-1);font-weight:600;':(set?'background:color-mix(in srgb, var(--kimi-chart-1) 14%, transparent);color:var(--kimi-chart-1);font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)'))
+   +'"><span style="font-size:14px">'+c[1]+'</span><span>'+c[2]+'</span><span style="font-size:11px;opacity:.8">'+cSummary(c[0])+'</span><span style="font-size:10px;opacity:.6">▾</span></div>';
+ }).join('');
+ renderCondpanel();
+}
+function condChip(html,onclick,on){
+ return '<div onclick="'+onclick+'" style="padding:6px 13px;border-radius:12px;font-size:13px;cursor:pointer;white-space:nowrap;'+(on?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);color:var(--kimi-color-text-secondary)')+'">'+html+'</div>';
+}
+function renderCondpanel(){
+ if(!activeCond){condpanel.style.display='none';condpanel.innerHTML='';return}
+ var inner='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--kimi-color-background-secondary);border-radius:12px;">';
+ if(activeCond==='anchor'){
+  inner+='<span style="font-size:13px;color:var(--kimi-color-text-secondary)">工作地点</span><select onchange="window.__cv(\'anchor\',this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--kimi-color-border);font-size:13px;background:var(--kimi-color-background);flex:1;min-width:180px">'
+   +Object.keys(ANCHORS).map(function(k){return '<option value="'+k+'"'+(C.anchor===k?' selected':'')+'>'+ANCHORS[k].n+'</option>'}).join('')+'</select>';
+ }else if(activeCond==='budget'){
+  inner+='<span style="font-size:13px;color:var(--kimi-color-text-secondary)">总预算</span>'
+   +[140,150,160,170,180].map(function(v){return condChip(v+'万',"window.__cn('budget',"+(C.budget===v?0:v)+")",C.budget===v)}).join('')
+   +'<input id="budIn" type="number" placeholder="自定义(万)" style="width:100px;padding:6px 10px;border-radius:8px;border:1px solid var(--kimi-color-border);font-size:13px">'
+   +'<div onclick="var v=parseInt(document.getElementById(\'budIn\').value);if(v>0)window.__cn(\'budget\',v)" style="padding:6px 13px;border-radius:12px;font-size:13px;cursor:pointer;background:var(--kimi-chart-1);color:#fff;font-weight:600">确定</div>';
+ }else if(activeCond==='ageMax'){
+  inner+='<span style="font-size:13px;color:var(--kimi-color-text-secondary)">房龄≤</span>'
+   +[[5,'5年'],[10,'10年'],[15,'15年']].map(function(o){return condChip(o[1],"window.__cn('ageMax',"+(C.ageMax===o[0]?0:o[0])+")",C.ageMax===o[0])}).join('')
+   +'<span style="font-size:11px;color:var(--kimi-color-text-quaternary)">关系贷款年限：≤5年→可贷30年 · ≤10年→约25年 · ≤15年→约20年</span>';
+ }else if(activeCond==='commMax'){
+  inner+='<span style="font-size:13px;color:var(--kimi-color-text-secondary)">到「'+ANCHORS[C.anchor].n+'」通勤≤</span>'
+   +[[30,'30min'],[40,'40min'],[50,'50min'],[60,'60min']].map(function(o){return condChip(o[1],"window.__cn('commMax',"+(C.commMax===o[0]?0:o[0])+")",C.commMax===o[0])}).join('');
+ }else{
+  var labels={hosp:'医院要求',mall:'商业要求',school:'学校要求',liq:'流动性要求'};
+  inner+='<span style="font-size:13px;color:var(--kimi-color-text-secondary)">'+labels[activeCond]+'</span>'
+   +[[4,'较高'],[3,'一般']].map(function(o){return condChip(o[1],"window.__cn('"+activeCond+"',"+(C[activeCond]===o[0]?0:o[0])+")",C[activeCond]===o[0])}).join('');
+ }
+ condpanel.innerHTML=inner+'</div>';condpanel.style.display='block';
+}
+window.__cd=function(k){activeCond=(activeCond===k?null:k);renderCondbar()};
+window.__cv=function(k,v){C[k]=v;drawAnchor(v);renderCondbar();if(panelOpen)renderPanel(curTab)};
+window.__cn=function(k,v){C[k]=v;renderCondbar();openPanel();renderPanel('calc')};
+window.__cc=function(){C={anchor:C.anchor,budget:0,ageMax:0,commMax:0,hosp:0,mall:0,school:0,liq:0};renderCondbar();renderPanel(curTab)};
+function passC(it){
+ if(C.budget&&(it.price[0]+it.price[1])/2>C.budget)return false;
+ if(C.commMax&&commOf(it).best>C.commMax)return false;
+ if(C.ageMax&&it.sAge<(C.ageMax===5?5:C.ageMax===10?4:2))return false;
+ if(C.hosp&&it.sHosp<C.hosp)return false;
+ if(C.mall&&it.sMall<C.mall)return false;
+ if(C.school&&it.sSchool<C.school)return false;
+ if(C.liq&&it.sLiq<C.liq)return false;
+ return true;
+}
+function condRows(){return ALL.filter(passC).sort(function(a,b){return b.total-a.total})}
+function pmt(principal){var r=0.0025,n=360;return Math.round(principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))}
+function calcPanel(){
+ var rows=condRows();
+ var tags=[];
+ if(C.budget)tags.push('预算≤'+C.budget+'万');
+ if(C.ageMax)tags.push('房龄≤'+C.ageMax+'年');
+ if(C.commMax)tags.push('通勤≤'+C.commMax+'min');
+ ['hosp','mall','school','liq'].forEach(function(k){if(C[k])tags.push({hosp:'医院',mall:'商业',school:'学校',liq:'流动性'}[k]+(C[k]===4?'较高':'一般'))});
+ var h='<div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0;">'
+  +tags.map(function(t){return '<span style="padding:3px 10px;border-radius:12px;font-size:12px;background:color-mix(in srgb, var(--kimi-chart-1) 15%, transparent);color:var(--kimi-chart-1);">'+t+'</span>'}).join('')
+  +'<span onclick="window.__cc()" style="padding:3px 10px;border-radius:12px;font-size:12px;cursor:pointer;color:var(--kimi-color-danger);border:1px solid var(--kimi-color-danger);">清除全部</span></div>';
+ if(C.budget){
+  var T=C.budget,dp30=Math.round(T*0.3),dp15=Math.round(T*0.15),tax=Math.round(T*0.02),m30=pmt(T*0.7),m15=pmt(T*0.85);
+  h+='<div style="display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap;">'
+   +'<div style="flex:1;min-width:100px;background:var(--kimi-color-background-secondary);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-chart-1);">'+dp30+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">首付30%</div></div>'
+   +'<div style="flex:1;min-width:100px;background:var(--kimi-color-background-secondary);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-chart-1);">'+dp15+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">首付15%(最低)</div></div>'
+   +'<div style="flex:1;min-width:100px;background:var(--kimi-color-background-secondary);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-chart-2);">'+tax+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">税费(契税1%+中介1%)</div></div>'
+   +'<div style="flex:1;min-width:100px;background:color-mix(in srgb, var(--kimi-color-positive) 8%, transparent);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-color-positive);">'+m30.toLocaleString()+'<span style="font-size:11px;font-weight:400">/月</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">月供30年3.0%(15%首付则'+m15.toLocaleString()+')</div></div></div>';
+ }
+ if(!rows.length){return h+'<div style="font-size:13px;color:var(--kimi-color-text-tertiary);padding:14px 0;">没有房子同时满足这些条件——计算结果也是答案：该放松哪个条件</div>'}
+ var pmin=Math.min.apply(null,rows.map(function(r){return r.price[0]}));
+ var pmax=Math.max.apply(null,rows.map(function(r){return r.price[1]}));
+ h+='<div style="font-size:13px;font-weight:600;margin:4px 0;">'+rows.length+'个选项 · 总价带 '+pmin+'–'+pmax+'万 · 到「'+ANCHORS[C.anchor].n+'」通勤见各行</div>';
+ rows.forEach(function(it){
+  var cm=commOf(it);
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--kimi-color-border);"><span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
+   +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+it.region+(it.cross?'·过江':'')+'</span></div>'
+   +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it.tip+'</div></div>'
+   +'<div style="text-align:right;font-size:11px;color:var(--kimi-color-text-secondary);white-space:nowrap;">'+it.price[0]+'-'+it.price[1]+'万<br><span style="color:'+(cm.best<=30?'var(--kimi-color-positive)':(cm.best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)'))+'">🚗'+cm.car+"' 🚇"+cm.metro+'\''+(cm.measured?'★':'')+'</span></div></div>'});
+ return h;
+}
+function badge(it){
+ var cm=commOf(it);
+ return '<span style="font-size:11px;color:'+(cm.best<=30?'var(--kimi-color-positive)':(cm.best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)'))+';white-space:nowrap;">🚗'+cm.car+"' 🚇"+cm.metro+'\''+(cm.measured?'★':'')+'</span>';
+}
+function tabsHTML(a){var t=[['opt','选项'],['commute','通勤对比'],['edu','教育'],['trans','交通'],['med','医疗'],['life','生活']];
+ return '<div style="display:flex;gap:4px;margin:2px 0 8px;overflow-x:auto;">'
+ +t.map(function(x){return '<div onclick="window.__t(\''+x[0]+'\')" style="padding:5px 12px;border-radius:14px;font-size:13px;cursor:pointer;white-space:nowrap;'+(x[0]===a?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)')+'">'+x[1]+'</div>'}).join('')+'</div>'}
+function radarSVG(sc){var cx=50,cy=50,R=38;
+ var pts=sc.map(function(v,i2){var a=-Math.PI/2+i2*Math.PI/4,r=R*v/5;return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');
+ var s='<svg viewBox="0 0 100 100" style="width:110px;flex-shrink:0;">';
+ [1,2,3,4,5].forEach(function(g2){var gp=[0,1,2,3,4,5,6,7].map(function(i2){var a=-Math.PI/2+i2*Math.PI/4;return (cx+R*g2/5*Math.cos(a)).toFixed(1)+','+(cy+R*g2/5*Math.sin(a)).toFixed(1)}).join(' ');
+  s+='<polygon points="'+gp+'" fill="none" stroke="var(--kimi-color-border)" stroke-width="0.5"/>'});
+ return s+'<polygon points="'+pts+'" fill="color-mix(in srgb, var(--kimi-chart-1) 35%, transparent)" stroke="var(--kimi-chart-1)" stroke-width="1.4"/></svg>'}
+function commutePanel(){
+ var a=ANCHORS[C.anchor];var rows=[];
+ ALL.forEach(function(it){var cm=commOf(it);rows.push({n:it.n,region:it.region,car:cm.car,metro:cm.metro,measured:cm.measured,total:it.total,cross:cm.cross})});
+ rows.sort(function(x,y){return Math.min(x.car,x.metro)-Math.min(y.car,y.metro)});
+ var h2='<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:4px;">到「'+a.n+'」· ★=实测</div>';
+ rows.forEach(function(r){var best=Math.min(r.car,r.metro);
+  var bc=best<=30?'var(--kimi-color-positive)':(best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)');
+  h2+='<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span style="min-width:30px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(r.total)+'">'+r.total.toFixed(2)+'</span>'
+   +'<div style="flex:1;"><div>'+r.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+r.region+'</span></div></div>'
+   +'<span style="font-size:12px;color:'+bc+';">🚗'+r.car+"' 🚇"+r.metro+'\''+(r.measured?'★':'')+(r.cross?' 过江':'')+'</span></div>'});
+ return h2}
+function lmList(cat){var nm={edu:'教育',trans:'交通',med:'医疗',life:'生活'};
+ var cx=curR.best.lon,cy=curR.best.lat;
+ var arr=LM.filter(function(l){return l[3]===cat}).map(function(l){return{n:l[0],d:Math.round(dist(cx,cy,l[1],l[2])*10)/10}}).sort(function(a,b){return a.d-b.d}).slice(0,6);
+ var h2='<div style="font-size:13px;font-weight:600;margin:2px 0 4px;">'+nm[cat]+'配套 · 按直线距离</div>';
+ arr.forEach(function(x){h2+='<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span>'+x.n+'</span><span style="color:var(--kimi-color-text-tertiary);">直线'+x.d+'km</span></div>'});
+ return h2}
+function optList(){
+ var rows=curR.items.slice().sort(function(a,b){return b.total-a.total});
+ var h2='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:16px;font-weight:600;">'+curR.name+'</span><span style="font-size:12px;color:var(--kimi-color-text-tertiary);">'+(curR.cross?'过江板块 · ':'')+rows.length+'个选项</span></div>';
+ rows.forEach(function(it){
+  var cm=commOf(it);
+  h2+='<div style="border-top:1px solid var(--kimi-color-border);"><div onclick="var d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer;">'
+   +'<span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
+   +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it[0]+'</div><div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it[4]+'</div></div>'
+   +badge(it)
+   +'<span style="font-size:12px;color:var(--kimi-color-text-quaternary)">▾</span></div>'
+   +'<div style="display:none;padding:2px 2px 10px;"><div style="display:flex;gap:12px;align-items:center;">'+radarSVG(it[3])+'<div style="flex:1;">';
+  it[3].forEach(function(v,i2){h2+='<div style="display:flex;align-items:center;gap:8px;margin:2.5px 0;"><span style="width:44px;font-size:11px;color:var(--kimi-color-text-tertiary);">'+DIMS[i2]+'</span><div style="flex:1;height:8px;background:var(--kimi-color-background-secondary);border-radius:4px;overflow:hidden;"><div style="width:'+(v/5*100)+'%;height:100%;background:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-quaternary)'))+';border-radius:4px;"></div></div><span style="width:12px;font-size:12px;text-align:right;color:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-secondary)'))+'">'+v+'</span></div>'});
+  h2+='</div></div></div></div>'});
+ return h2}
+function renderPanel(a){
+ curTab=a;var body;
+ if(hasCond()){body=calcPanel()}
+ else if(a==='commute'){body=commutePanel()}
+ else if(a!=='opt'){body=lmList(a)}
+ else{body=optList()}
+ panel.innerHTML=(hasCond()?'':tabsHTML(a))+body;
+}
+function openPanel(){panelOpen=true;panel.style.display='block';handleTxt.textContent='▾ 收起面板看全图'}
+window.__toggle=function(){panelOpen=!panelOpen;panel.style.display=panelOpen?'block':'none';handleTxt.textContent=panelOpen?'▾ 收起面板看全图':'▴ 展开选项面板'};
+window.__t=function(t){renderPanel(t)};
+renderCondbar();drawAnchor('haikang');curR=regions[0];renderPanel('opt');apply();
 })();
 </script>
 </body>
