@@ -30,7 +30,7 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
 .tmap-anchor .core{position:absolute;top:8px;left:8px;width:18px;height:18px;background:var(--c1);border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tmap-anchor .albl{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;font-weight:600;font-family:var(--sans)}
 
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:700px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.14);z-index:999;overflow:hidden;transition:height .28s cubic-bezier(.4,0,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:700px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.14);z-index:2000;overflow:hidden;transition:height .28s cubic-bezier(.4,0,.2,1)}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:#D8D8DE;margin:8px auto 2px;cursor:pointer}
 .sheet .sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;height:calc(100% - 46px);padding:0 12px 16px}
 .bubbleW{background:#fff;color:#202027;border-radius:12px;padding:9px 13px;font-size:12px;line-height:1.45;box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;font-family:var(--sans)}
@@ -59,9 +59,8 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
       <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)">⛶</div>
     </div>
     <div id="sheet" class="sheet" style="height:120px">
-      <div class="grab" onclick="window.__toggle()"></div>
-      <div id="sheetHead" style="font-size:13px;font-weight:600;color:var(--t2);text-align:center;padding-bottom:6px"></div>
-      <div id="panelBody" class="sheetBody"></div>
+      <div class="grab" id="grabBar"></div>
+      <div id="panelBody" class="sheetBody" style="padding-top:2px"></div>
     </div>
   </div>
 </div>
@@ -302,15 +301,11 @@ function renderPoi(cat,rows){
 }
 function tabsHTML(a){
  var t=[["opt","选项"],["commute","通勤对比"],["edu","教育"],["trans","交通"],["med","医疗"],["life","生活"]];
- return '<div style="display:flex;gap:4px;margin:2px 0 8px;overflow-x:auto">'+t.map(function(x){return '<div data-tab="'+x[0]+'" style="padding:5px 12px;border-radius:14px;font-size:13px;cursor:pointer;white-space:nowrap;background:'+(x[0]===a?"#4A7FE1":"var(--bg2)")+";color:"+(x[0]===a?"#fff":"var(--t2)")+";font-weight:"+(x[0]===a?600:400)+'">'+x[1]+"</div>"}).join("")+"</div>";
+ return '<div style="display:flex;gap:6px;margin:2px 0 10px;overflow-x:auto;padding-bottom:2px">'+t.map(function(x){return '<div data-tab="'+x[0]+'" style="padding:6px 14px;border-radius:16px;font-size:13px;cursor:pointer;white-space:nowrap;background:'+(x[0]===a?"#4A7FE1":"#fff")+";color:"+(x[0]===a?"#fff":"var(--t2)")+";font-weight:"+(x[0]===a?600:500)+";border:1px solid "+(x[0]===a?"#4A7FE1":"var(--bd)")+'">'+x[1]+"</div>"}).join("")+"</div>";
 }
 function renderPanel(a){
  curTab=a;
- var r=regions.find(function(x){return x.name===curRegion})||regions[0];
- var filtered=r.items.filter(passC).length;
- var sh=document.getElementById("sheetHead");
- if(sh)sh.innerHTML=r.name+" · "+filtered+"个选项"+(filtered?(" · 最优 "+r.items.slice().sort(function(x,y){return y.total-x.total})[0].total.toFixed(2)):"");
- var body=a==="calc"?calcPanel():a==="commute"?commutePanel():a!=="opt"?lmList(a):optList();
+var body=a==="calc"?calcPanel():a==="commute"?commutePanel():a!=="opt"?lmList(a):optList();
  var panel=document.getElementById("panelBody");
  panel.innerHTML=(a==="calc"?"":tabsHTML(a))+body;
  Array.prototype.forEach.call(panel.querySelectorAll("[data-tab]"),function(el){
@@ -327,6 +322,7 @@ function renderPanel(a){
 }
 function openPanel(){panelOpen=true;document.getElementById("sheet").style.height="62%"}
 window.__toggle=function(){
+ window.__togN=(window.__togN||0)+1;
  panelOpen=!panelOpen;
  document.getElementById("sheet").style.height=panelOpen?"62%":"120px";
 };
@@ -461,6 +457,9 @@ function boot(){
   var sheet=document.getElementById("sheet");
   ["touchstart","touchmove","touchend","touchcancel","wheel","gesturestart","gesturechange","pointerdown","pointermove"].forEach(function(t){
    sheet.addEventListener(t,function(e){e.stopPropagation()},{passive:true});
+  });
+  document.getElementById("grabBar").addEventListener("pointerdown",function(e){
+   e.stopPropagation();e.preventDefault();window.__toggle();
   });
  },"sheet-guard");
  if(errs.length){
