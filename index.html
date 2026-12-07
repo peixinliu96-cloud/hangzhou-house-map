@@ -48,6 +48,7 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
       <div onclick="window.__zm(0.75)" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);">＋</div>
       <div onclick="window.__zm(1.35)" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);">－</div>
       <div onclick="window.__rs()" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--kimi-color-text-secondary);">复位</div>
+      <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);">⛶</div>
     </div>
     <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--kimi-color-text-quaternary);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;">滚轮缩放 · 拖拽平移 · 放大见更多细节</div>
   </div>
@@ -59,6 +60,7 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
     <span id="handleTxt">▾ 展开选项面板</span>
   </div>
   <div id="panelBody" style="display:none;background:var(--kimi-color-background);padding:4px 10px 14px;"></div>
+  <div id="profile" style="display:none;position:fixed;inset:0;background:var(--kimi-color-background);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;"></div>
 </div>
 
 <script>
@@ -200,7 +202,7 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
   regions.forEach(function(r){
     var bi=r.items.find(function(i){return i.total===r.best});
     var pr=6.5+(r.best-1.6)*1.5;
-    var grp=el('g',{});
+    var grp=el('g',{'data-rgn':r.name});
     grp.style.cursor='pointer';
     var c=el('circle',{cx:px(bi[1]),cy:py(bi[2]),r:pr.toFixed(1),'data-rv':pr.toFixed(1),
       fill:'color-mix(in srgb, var(--kimi-chart-1) 22%, transparent)',
@@ -384,8 +386,11 @@ function lmList(cat){var nm={edu:'教育',trans:'交通',med:'医疗',life:'生�
  arr.forEach(function(x){h2+='<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span>'+x.n+'</span><span style="color:var(--kimi-color-text-tertiary);">直线'+x.d+'km</span></div>'});
  return h2}
 function optList(){
- var rows=curR.items.slice().sort(function(a,b){return b.total-a.total});
- var h2='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:16px;font-weight:600;">'+curR.name+'</span><span style="font-size:12px;color:var(--kimi-color-text-tertiary);">'+(curR.cross?'过江板块 · ':'')+rows.length+'个选项</span></div>';
+ var filtered=curR.items.filter(passC);
+ var rows=filtered.slice().sort(function(a,b){return b.total-a.total});
+ var ct=condTagText();
+ var h2='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:16px;font-weight:600;">'+curR.name+'</span><span style="font-size:12px;color:var(--kimi-color-text-tertiary);">'+(curR.cross?'过江板块 · ':'')+rows.length+'个选项'+(curR.items.length>rows.length?'（条件已过滤 '+curR.items.length+'→'+rows.length+'）':'')+'</span></div>'
+ +(ct.length?'<div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 2px;">'+ct.map(function(x){return '<span style="padding:2px 9px;border-radius:11px;font-size:11px;background:#E8EFFC;color:#2B5CB8;font-weight:600">'+x[1]+'</span>'}).join('')+'</div>':'');
  rows.forEach(function(it){
   var cm=commOf(it);
   h2+='<div style="border-top:1px solid var(--kimi-color-border);"><div onclick="var d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer;">'
@@ -400,11 +405,11 @@ function optList(){
  return h2}
 function renderPanel(a){
  curTab=a;var body;
- if(hasCond()){body=calcPanel()}
+ if(a==='calc'){body=calcPanel()}
  else if(a==='commute'){body=commutePanel()}
  else if(a!=='opt'){body=lmList(a)}
  else{body=optList()}
- panel.innerHTML=(hasCond()?'':tabsHTML(a))+body;
+ panel.innerHTML=(a==='calc'?'':tabsHTML(a))+body;
 }
 function openPanel(){panelOpen=true;panel.style.display='block';handleTxt.textContent='▾ 收起面板看全图'}
 window.__toggle=function(){panelOpen=!panelOpen;panel.style.display=panelOpen?'block':'none';handleTxt.textContent=panelOpen?'▾ 收起面板看全图':'▴ 展开选项面板'};
