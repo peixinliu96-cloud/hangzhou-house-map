@@ -260,20 +260,45 @@ function commutePanel(){
  });
  return h;
 }
-var LM=[
-["渔浦小学",120.185,30.135,"edu"],["义桥实验学校",120.19,30.14,"edu"],["三江小学",120.195,30.125,"edu"],["东藩小学",120.26,30.16,"edu"],["临浦镇中",120.27,30.165,"edu"],["启成实验学校",120.55,30.315,"edu"],["钱江小学",120.51,30.315,"edu"],["湘滨小学",120.18,30.145,"edu"],["创意城小学",120.20,30.175,"edu"],["科创小学(滨康)",120.24,30.235,"edu"],["博文小学",120.25,30.24,"edu"],["春晖小学",120.235,30.235,"edu"],["回澜小学",120.27,30.195,"edu"],["新塘小学",120.32,30.20,"edu"],
-["5号线江晖路站",120.265,30.235,"trans"],["1号线滨康路站",120.25,30.25,"trans"],["1号线西兴站",120.22,30.245,"trans"],["8号线河庄站",120.515,30.315,"trans"],["7号线新镇路站",120.50,30.325,"trans"],["9号线荷禹路站",120.30,30.415,"trans"],
-["浙二总部(2026投用)",120.245,30.135,"med"],["浙一钱塘院区",120.55,30.30,"med"],["浙二滨江院区",120.21,30.21,"med"],["武警医院",120.19,30.24,"med"],["萧山第一人民医院",120.27,30.21,"med"],["许贤医院",120.22,30.145,"med"],
-["龙湖滨康天街",120.245,30.245,"life"],["龙湖滨江天街",120.21,30.21,"life"],["滨江宝龙城",120.20,30.19,"life"],["义桥星天地",120.19,30.14,"life"],["江东天街",120.55,30.32,"life"],["永旺梦乐城",120.58,30.335,"life"],["萧山万象汇",120.29,30.20,"life"]
-];
+var QQ_WS_KEY="CJDBZ-CZ76H-ESPDQ-W2FND-R4V77-ZLFLO";
+var poiSeq=0,poiCache={};
+function jsonp(url,cb){
+ var name="__poi_cb"+(++poiSeq);
+ window[name]=function(res){try{cb(res)}catch(e){}delete window[name]};
+ var s=document.createElement("script");
+ s.src=url+"&callback="+name;
+ s.onerror=function(){cb({status:-1,data:[]})};
+ document.body.appendChild(s);
+}
 function lmList(cat){
  var nm={edu:"教育",trans:"交通",med:"医疗",life:"生活"}[cat];
+ var kw={edu:"学校",trans:"地铁站",med:"医院",life:"商场"}[cat];
  var r=regions.find(function(x){return x.name===curRegion})||regions[0];
- var cx=r.best.lon,cy=r.best.lat;
- var arr=LM.filter(function(l){return l[3]===cat}).map(function(l){return{n:l[0],d:Math.round(haversine(cx,cy,l[1],l[2])*10)/10}}).sort(function(a,b){return a.d-b.d}).slice(0,6);
- var h='<div style="font-size:13px;font-weight:600;margin:2px 0 4px">'+nm+'配套 · 按直线距离</div>';
- arr.forEach(function(x){h+='<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--bd);font-size:13px"><span>'+x.n+'</span><span style="color:var(--t3)">直线'+x.d+"km</span></div>"});
+ var c=r.items[0];
+ var h='<div style="font-size:13px;font-weight:600;margin:2px 0 4px">'+nm+'配套 · 腾讯POI实测距离</div><div id="poiLoading" style="font-size:12px;color:var(--t3);padding:8px 0">检索中…</div>';
+ var cacheKey=cat+"|"+curRegion;
+ if(poiCache[cacheKey]){
+  document.getElementById("panelBody").addEventListener("DOMNodeInserted",function once(){
+   this.removeEventListener("DOMNodeInserted",once);
+   renderPoi(cat,poiCache[cacheKey]);
+  });
+ }
+ setTimeout(function(){
+  jsonp("https://ws.lbs.qq.com/place/v1/search?keyword="+encodeURIComponent(kw)+"&boundary=nearby("+c.lat+","+c.lon+",3000)&page_size=8&key="+QQ_WS_KEY,function(res){
+   var rows=(res&&res.data&&res.data.length?res.data.map(function(x){return{n:x.title,d:Math.round(x._distance/100)/10}}):[]).sort(function(a,b){return a.d-b.d}).slice(0,6);
+   poiCache[cacheKey]=rows;
+   renderPoi(cat,rows);
+  });
+ },0);
  return h;
+}
+function renderPoi(cat,rows){
+ var box=document.getElementById("poiLoading");
+ if(!box)return;
+ if(!rows.length){box.textContent="周边3km内未检索到（或额度受限）";return}
+ box.outerHTML=rows.map(function(x){
+  return '<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--bd);font-size:13px"><span>'+x.n+'</span><span style="color:var(--t3)">'+x.d+"km</span></div>";
+ }).join("");
 }
 function tabsHTML(a){
  var t=[["opt","选项"],["commute","通勤对比"],["edu","教育"],["trans","交通"],["med","医疗"],["life","生活"]];
@@ -288,7 +313,12 @@ function renderPanel(a){
   el.addEventListener("click",function(){renderPanel(el.getAttribute("data-tab"))});
  });
  Array.prototype.forEach.call(panel.querySelectorAll(".optRow"),function(row){
-  row.addEventListener("click",function(){row.nextElementSibling.style.display=row.nextElementSibling.style.display==="none"?"block":"none"});
+  row.addEventListener("click",function(){
+   row.nextElementSibling.style.display=row.nextElementSibling.style.display==="none"?"block":"none";
+   var oid=parseInt(row.getAttribute("data-oid"));
+   var o=ALL.find(function(x){return x.id===oid});
+   if(o&&map&&TMap){map.setCenter(new TMap.LatLng(o.lat,o.lon));if(map.getZoom()<14)map.setZoom(15)}
+  });
  });
 }
 function openPanel(){panelOpen=true;document.getElementById("panelBody").style.display="block";document.getElementById("handle").textContent="▾ 收起面板看全图"}
