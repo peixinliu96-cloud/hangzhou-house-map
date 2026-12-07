@@ -4,6 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>杭州购房决策地图 · 150-170万</title>
+<script>
+// 兼容性 polyfill：老浏览器/无头环境缺 matchMedia 时兜底（真浏览器原生不受影响）
+if(!window.matchMedia){window.matchMedia=function(q){return{matches:false,media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}}}}
+</script>
+<script defer src="https://map.qq.com/api/gljs?v=1.exp&key=CJDBZ-CZ76H-ESPDQ-W2FND-R4V77-ZLFLO"></script>
+<style>
+.tmap-bubble{position:relative;background:rgba(17,24,39,.88);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.45;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;transform:translate(-50%,-118%)}
+.tmap-bubble:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(17,24,39,.88);border-bottom:none}
+.tmap-bubble .t1{font-size:13px;font-weight:700}
+.tmap-bubble .t2{font-size:11px;opacity:.85}
+.tmap-pin{position:relative;width:26px;height:26px;cursor:pointer;transform:translate(-50%,-100%)}
+.tmap-pin .dot{width:22px;height:22px;background:#E5483D;border:2.5px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,.3);position:absolute;top:0;left:2px}
+.tmap-pin .lbl{position:absolute;top:26px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #E4E4E9;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12);color:#202027;font-weight:600}
+.tmap-anchor{position:relative;width:34px;height:34px;cursor:pointer;transform:translate(-50%,-100%)}
+.tmap-anchor .ring{position:absolute;inset:0;border:2px solid #4A7FE1;border-radius:50%;animation:apulse 2s infinite}
+@keyframes apulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.tmap-anchor .core{position:absolute;top:8px;left:8px;width:18px;height:18px;background:#4A7FE1;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tmap-anchor .albl{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#4A7FE1;color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;font-weight:600}
+</style>
 <style>
 :root{
   --kimi-chart-1:#4A7FE1; --kimi-chart-2:#E8A23D;
@@ -40,17 +59,9 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
   
 
   <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--kimi-color-border);">
-    <svg id="mapsvg" viewBox="0 0 100 112" preserveAspectRatio="xMidYMid meet" style="width:100%;display:block;background:#FAFAFC;touch-action:none;cursor:grab;">
-      <g id="world"><g id="base"></g><g id="water"></g><g id="roads"></g><g id="roadNames"></g>
-      <g id="anchorG"></g><g id="dots"></g><g id="lm"></g><g id="geoLabels" style="pointer-events:none"></g></g>
-    </svg>
-    <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;">
-      <div onclick="window.__zm(0.75)" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);">＋</div>
-      <div onclick="window.__zm(1.35)" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);">－</div>
-      <div onclick="window.__rs()" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--kimi-color-text-secondary);">复位</div>
-      <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);">⛶</div>
-    </div>
-    <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--kimi-color-text-quaternary);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;">滚轮缩放 · 拖拽平移 · 放大见更多细节</div>
+    <div id="tmap" style="width:100%;height:62vh;min-height:430px;"></div>
+    <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#8B8B94;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;z-index:5;font-family:var(--kimi-font-sans)">腾讯地图 · 缩小看区域气泡 · 放大看小区</div>
+  </div>
   </div>
 
   <div id="toolrow" style="display:flex;gap:5px;overflow-x:auto;padding:10px 2px 4px;align-items:center;"></div>
@@ -75,65 +86,85 @@ body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color
   function txt(x,y,fs,fill,content,anchor,ex){var t=el('text',{x:x,y:y,'font-size':fs,fill:fill,'data-fsv':fs,'style':'font-family:var(--kimi-font-sans)'});
     if(anchor)t.setAttribute('text-anchor',anchor);if(ex)for(var k in ex)t.setAttribute(k,ex[k]);t.textContent=content;return t}
 
-  var svg=document.getElementById('mapsvg');
-  var world=document.getElementById('world');
-  var tr={s:1,x:0,y:0};  // CSS transform 状态：scale + translate(viewBox单位)
-  function apply(){
-    world.setAttribute('transform','translate('+tr.x.toFixed(2)+','+tr.y.toFixed(2)+') scale('+tr.s.toFixed(3)+')');
-    var lvl=tr.s<0.9?1:(tr.s<1.6?2:3);
-    Array.prototype.forEach.call(svg.querySelectorAll('[data-lv]'),function(e){e.style.display=(+e.getAttribute('data-lv')<=lvl)?'':'none'});
-    Array.prototype.forEach.call(svg.querySelectorAll('[data-fsv]'),function(e){e.setAttribute('font-size',((+e.getAttribute('data-fsv'))/tr.s).toFixed(2))});
-    Array.prototype.forEach.call(svg.querySelectorAll('[data-rv]'),function(e){e.setAttribute('r',((+e.getAttribute('data-rv'))/tr.s).toFixed(2))});
-    Array.prototype.forEach.call(svg.querySelectorAll('[data-sv]'),function(e){e.setAttribute('stroke-width',((+e.getAttribute('data-sv'))/tr.s).toFixed(2))});
+  var QQ_KEY='CJDBZ-CZ76H-ESPDQ-W2FND-R4V77-ZLFLO';
+  var map=null, bubbleOvs=[], pinOvs=[], anchorOv=null, focusRegion=null;
+  function BubbleOv(o){this.o=o}
+  function PinOv(o){this.o=o}
+  function regionCenter(r){var items=r.items;return {lng:items.reduce(function(a,b){return a+b.lon},0)/items.length,lat:items.reduce(function(a,b){return a+b.lat},0)/items.length}}
+  function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
+  function refreshLayers(){
+   if(!map)return;
+   var z=map.getZoom();
+   clearOvs(bubbleOvs);clearOvs(pinOvs);
+   if(z>=13.5){
+    // 小区水滴 pin 层
+    regions.forEach(function(r){
+     r.items.forEach(function(it){
+      var ov=new PinOv({map:map,position:new TMap.LatLng(it.lat,it.lon),item:it,onClick:function(){curR=r;openPanel();renderPanel('opt')}});
+      pinOvs.push(ov);
+     });
+    });
+   }else{
+    // 区域气泡层
+    regions.forEach(function(r){
+     var c=regionCenter(r);
+     var ov=new BubbleOv({map:map,position:new TMap.LatLng(c.lat,c.lng),region:r,onClick:function(){
+      map.setCenter(new TMap.LatLng(c.lat,c.lng));map.setZoom(14);
+      curR=r;openPanel();renderPanel('opt');
+     }});
+     bubbleOvs.push(ov);
+    });
+   }
   }
-  function zoomAt(f,cx,cy){
-    var ns=Math.min(6,Math.max(0.55,tr.s*f));if(Math.abs(ns-tr.s)<0.001)return;
-    var r=ns/tr.s;
-    tr.x=cx-(cx-tr.x)*r;tr.y=cy-(cy-tr.y)*r;tr.s=ns;apply();
+  function refreshAnchor(){
+   if(!map)return;
+   if(anchorOv){anchorOv.setMap(null);anchorOv=null}
+   var a=ANCHORS[C.anchor];
+   if(!a)return;
+   if(!TMap.DOMOverlay)return;
+   var Ov=function(o){this.o=o};
+   Ov.prototype=new TMap.DOMOverlay();
+   Ov.prototype.onInit=function(o){this.position=o.position;this.n=o.n};
+   Ov.prototype.onUpdate=function(){
+    if(!this.div){this.div=document.createElement('div');this.div.className='tmap-anchor';this.div.innerHTML='<div class="ring"></div><div class="core"></div><div class="albl">'+this.n+'</div>';this.getElement().appendChild(this.div)}
+    this.updateDomPosition([this.position.lng,this.position.lat]);
+   };
+   anchorOv=new Ov({map:map,position:new TMap.LatLng(a.lat,a.lon),n:a.n});
   }
-  window.__zm=function(f){zoomAt(f,50,56)};
-  window.__rs=function(){tr={s:1,x:0,y:0};apply()};
-  function svgPt(evt){
-    var rc=svg.getBoundingClientRect();
-    return {x:(evt.clientX-rc.left)/rc.width*100,y:(evt.clientY-rc.top)/rc.height*112};
+  function initMap(){
+   try{
+    if(typeof TMap==='undefined'||!TMap.DOMOverlay||!TMap.Map){document.getElementById('tmap').innerHTML='<div style="padding:40px;text-align:center;font-size:13px;color:#8B8B94">地图组件加载失败（网络或域名白名单）<br>业务功能在下方面板不受影响</div>';return}
+    BubbleOv.prototype=new TMap.DOMOverlay();
+    BubbleOv.prototype.onInit=function(o){this.position=o.position;this.onClick=o.onClick};
+    BubbleOv.prototype.onUpdate=function(){
+     if(!this.div){
+      var r=this.o.region;
+      this.div=document.createElement('div');this.div.className='tmap-bubble';
+      this.div.innerHTML='<div class="t1">'+r.name+' '+r.items.length+'个</div><div class="t2">最优 '+r.best.total.toFixed(2)+' · '+r.best.n+' '+r.best.price[0]+'-'+r.best.price[1]+'万</div>';
+      if(this.onClick)this.div.addEventListener('click',this.onClick);
+      this.getElement().appendChild(this.div);
+     }
+     this.updateDomPosition([this.position.lng,this.position.lat]);
+    };
+    PinOv.prototype=new TMap.DOMOverlay();
+    PinOv.prototype.onInit=function(o){this.position=o.position;this.onClick=o.onClick};
+    PinOv.prototype.onUpdate=function(){
+     if(!this.div){
+      var it=this.o.item;
+      this.div=document.createElement('div');this.div.className='tmap-pin';
+      this.div.innerHTML='<div class="dot"></div><div class="lbl">'+it.n+' '+Math.round((it.price[0]+it.price[1])/2)+'万</div>';
+      if(this.onClick)this.div.addEventListener('click',this.onClick);
+      this.getElement().appendChild(this.div);
+     }
+     this.updateDomPosition([this.position.lng,this.position.lat]);
+    };
+    map=new TMap.Map(document.getElementById('tmap'),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
+    map.on('zoom',function(){refreshLayers()});
+    refreshLayers();refreshAnchor();
+   }catch(e){document.getElementById('tmap').innerHTML='<div style="padding:40px;text-align:center;font-size:13px;color:#8B8B94">地图初始化失败：'+e.message+'</div>'}
   }
-  svg.addEventListener('wheel',function(e){e.preventDefault();var p=svgPt(e);zoomAt(e.deltaY<0?1.22:0.82,p.x,p.y)},{passive:false});
-  var drag=null;
-  svg.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,vx:tr.x,vy:tr.y};svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'});
-  svg.addEventListener('pointermove',function(e){if(!drag)return;var rc=svg.getBoundingClientRect();
-    var k=100/rc.width;
-    tr.x=drag.vx-(e.clientX-drag.x)*k;tr.y=drag.vy-(e.clientY-drag.y)*k;apply()});
-  svg.addEventListener('pointerup',function(){drag=null;svg.style.cursor='grab'});
-  svg.addEventListener('pointercancel',function(){drag=null;svg.style.cursor='grab'});
-  var ANCHORS={haikang:{n:'海康威视',lon:120.225,lat:30.225},wangyi:{n:'网易大厦',lon:120.20,lat:30.215},ali:{n:'阿里滨江园区',lon:120.215,lat:30.21},huawei:{n:'华为杭研所',lon:120.22,lat:30.235},jili:{n:'吉利钱塘基地',lon:120.55,lat:30.27},sjj:{n:'钱江世纪城',lon:120.24,lat:30.24},cbd:{n:'钱江新城(过江)',lon:120.21,lat:30.255}};
-  var RIVER_LAT=30.245;
-
-  var gw=document.getElementById('water');
-  var qj=[[120.005,30.155],[120.06,30.20],[120.12,30.235],[120.185,30.245],[120.24,30.26],[120.30,30.295],[120.375,30.315],[120.46,30.33],[120.56,30.345],[120.665,30.385],[120.67,30.355],[120.57,30.315],[120.47,30.295],[120.38,30.275],[120.305,30.25],[120.245,30.225],[120.19,30.20],[120.125,30.175],[120.06,30.135],[120.01,30.10]];
-  gw.appendChild(el('polygon',{points:qj.map(function(q){return px(q[0]).toFixed(1)+','+py(q[1]).toFixed(1)}).join(' '),fill:'#CBE0F0'}));
-  var pyj=[[120.095,30.23],[120.125,30.17],[120.145,30.115],[120.16,30.05],[120.175,29.99],[120.165,29.985],[120.15,30.05],[120.135,30.115],[120.115,30.17],[120.085,30.225]];
-  gw.appendChild(el('polygon',{points:pyj.map(function(q){return px(q[0]).toFixed(1)+','+py(q[1]).toFixed(1)}).join(' '),fill:'#CBE0F0'}));
-  function lake(lon,lat,rx,ry){gw.appendChild(el('ellipse',{cx:px(lon),cy:py(lat),rx:rx,ry:ry,fill:'#C4DDEE'}))}
-  lake(120.185,30.132,3.4,2.6);lake(120.17,30.165,1.7,1.3);lake(120.355,30.325,1.5,1.5);
-  gw.appendChild(txt(px(120.185),py(30.132),2.6,'#7FA8C9','湘湖','middle'));
-  gw.appendChild(txt(px(120.172),py(30.165),2,'#7FA8C9','白马湖','middle'));
-  gw.appendChild(txt(px(120.355),py(30.325),2.2,'#7FA8C9','金沙湖','middle'));
-  gw.appendChild(txt(px(120.40),py(30.315),3.4,'#8FB6D4','钱塘江'));
-
-  var RN=[['江陵路',120.212,30.275,30.185,1],['江虹路',120.218,30.265,30.195,2],['网商路',120.207,30.252,30.19,2],['阡陌路',120.222,30.265,30.20,2],['聚才路',120.242,30.262,30.20,2],['江晖路',120.262,30.262,30.215,1],['长河路',120.215,30.245,30.19,2],['博奥路',120.238,30.285,30.155,1],['风情大道',120.212,30.33,30.095,1],['蜀山路',120.248,30.205,30.125,2],['市心路',120.27,30.305,30.13,1],['育才路',120.285,30.285,30.15,2],['通惠路',120.30,30.265,30.135,2],['新城路',120.315,30.25,30.16,2],['时代大道',120.182,30.305,30.05,1],['青六路',120.55,30.365,30.28,1],['青西三路',120.535,30.35,30.285,2],['河庄路',120.515,30.34,30.28,2],['荷禹路',120.30,30.445,30.375,1],['迎宾路',120.31,30.445,30.375,2],['东湖北路',120.28,30.44,30.38,2]];
-  var RE=[['江南大道',30.207,120.145,120.262,1],['滨盛路',30.215,120.15,120.23,2],['滨安路',30.225,120.15,120.242,2],['滨康路',30.25,120.185,120.265,1],['振宁路',30.24,120.20,120.30,2],['建设一路',30.245,120.205,120.325,2],['建设三路',30.255,120.205,120.335,2],['建设四路',30.26,120.195,120.325,1],['金城路',30.235,120.24,120.32,2],['萧绍路',30.175,120.24,120.325,2],['人民路',30.20,120.25,120.295,2],['南秀路',30.165,120.235,120.305,2],['亚太路',30.15,120.20,120.30,1],['临北路',30.155,120.225,120.285,2],['钱塘快速路',30.315,120.44,120.665,1],['江东大道',30.335,120.46,120.63,1],['临平大道',30.42,120.245,120.385,1],['星光街',30.435,120.26,120.37,2]];
-  var gr=document.getElementById('roads'),gn=document.getElementById('roadNames');
-  RN.forEach(function(r){gr.appendChild(el('line',{x1:px(r[1]),y1:py(r[2]),x2:px(r[1]),y2:py(r[3]),stroke:r[4]===1?'#C9C9D2':'#E2E2E8','stroke-width':(r[4]===1?1.2:0.7).toFixed(2),'data-sv':r[4]===1?1.2:0.7,'data-lv':r[4]}))});
-  RE.forEach(function(r){gr.appendChild(el('line',{x1:px(r[2]),y1:py(r[1]),x2:px(r[3]),y2:py(r[1]),stroke:r[4]===1?'#C9C9D2':'#E2E2E8','stroke-width':(r[4]===1?1.2:0.7).toFixed(2),'data-sv':r[4]===1?1.2:0.7,'data-lv':r[4]}))});
-  [['时代大道',120.182,30.20,-75,1],['风情大道',120.212,30.22,-82,1],['市心路',120.27,30.24,-85,1],['江南大道',120.20,30.207,0,1],['博奥路',120.238,30.22,-70,2],['青六路',120.55,30.33,-80,1],['亚太路',120.26,30.15,0,1],['钱塘快速路',120.53,30.315,0,1],['临平大道',120.31,30.42,0,1],['荷禹路',120.30,30.41,-85,1],['滨康路',120.225,30.25,0,2],['育才路',120.285,30.22,-85,2],['通惠路',120.30,30.20,-85,2],['萧绍路',120.28,30.175,0,2]].forEach(function(n){
-    var t=txt(px(n[1]),py(n[2]),2.2,'#B9B9C2',n[0]);
-    if(n[3])t.setAttribute('transform','rotate('+n[3]+' '+px(n[1])+' '+py(n[2])+')');
-    t.setAttribute('data-lv',n[4]);gn.appendChild(t)});
-  ['萧山区','滨江区','钱塘区','临平区','富阳区'].forEach(function(z,i){
-    var pos=[[120.25,30.09],[120.19,30.255],[120.60,30.285],[120.315,30.395],[119.975,30.155]][i];
-    var t=txt(px(pos[0]),py(pos[1]),3.2,'#C9C9D2',z,'middle');t.setAttribute('font-weight','600');gn.appendChild(t)});
-
-  var regions=[
+  window.__zm=function(){};window.__rs=function(){if(map)map.setZoomAndCenter(10.6,new TMap.LatLng(30.20,120.22))};
+var regions=[
    {name:'义桥',note:'五盘分层最完整，锚定成交1.35万',cx:120.20,cy:30.13,items:[
      ['悦风荷锦庭',120.20,30.13,[5,3,4,4,2,4,5,3],'首选：无硬伤，争取物业+成本+流速',[123,131]],
      ['万科江湾城',120.22,30.12,[4,3,5,4,2,2,5,4],'108-137万+流速，比悦风小10㎡',[108,137]],
@@ -602,7 +633,7 @@ window.__fs=function(){
 document.addEventListener('fullscreenchange',function(){
  if(!document.fullscreenElement)document.getElementById('fsBtn').textContent='⛶';
 });
-renderCondbar();drawAnchor('haikang');curR=regions[0];renderPanel('opt');apply();
+renderCondbar();initMap();curR=regions[0];renderPanel('opt');
 })();
 </script>
 </body>
