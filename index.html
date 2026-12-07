@@ -1,15 +1,4 @@
 <!DOCTYPE html>
-function initMap(){
- try{
-  if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
-  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
-  map.on("zoom",refreshLayers);
-  refreshLayers();refreshAnchor();
- }catch(e){
-  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
- }
-}
-
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -363,26 +352,7 @@ document.getElementById("profile").addEventListener("click",function(e){
 });
 
 // ===== 腾讯地图 =====
-var map=null,bubbleOvs=[],pinOvs=[],anchorOv=null,BubbleOv,PinOv;
 function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
-function refreshLayers(){
- if(!map)return;
- var z=map.getZoom();
- clearOvs(bubbleOvs);clearOvs(pinOvs);
- if(z>=13.5){
-  regions.forEach(function(r){r.items.forEach(function(it){
-   var ov=new PinOv({map:map,position:new TMap.LatLng(it.lat,it.lon),item:it,region:r});
-   pinOvs.push(ov);
-  })});
- }else{
-  regions.forEach(function(r){
-   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
-   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
-   var ov=new BubbleOv({map:map,position:new TMap.LatLng(lat,lng),region:r});
-   bubbleOvs.push(ov);
-  });
- }
-}
 function refreshAnchor(){
  if(!map)return;
  if(anchorOv){anchorOv.setMap(null);anchorOv=null}
@@ -428,6 +398,54 @@ function boot(){
  window.__bootLog.push("boot registered");
 }
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){boot();window.__bootLog.push("boot via DCL")})}else{boot();window.__bootLog.push("boot immediate")}
+var map=null,bubbleOvs=[],pinOvs=[],anchorOv=null;
+function iwCloseAll(list){list.forEach(function(o){o.close()});list.length=0}
+function bubbleDiv(r){
+ return '<div class="tmap-bubble" onclick="window.__blk(\''+r.name+'\')"><div class="t1">'+r.name+" "+r.items.length+'个</div><div class="t2">最优 '+r.best.total.toFixed(2)+" · "+r.best.n+" "+r.best.price[0]+"-"+r.best.price[1]+"万</div></div>";
+}
+function pinDiv(o){
+ return '<div class="tmap-pin" onclick="window.__pnk('+o.id+')"><div class="dot"></div><div class="lbl">'+o.n+" "+Math.round((o.price[0]+o.price[1])/2)+"万</div></div>";
+}
+window.__blk=function(name){
+ var r=regions.find(function(x){return x.name===name});if(!r||!map)return;
+ var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+ var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+ map.setCenter(new TMap.LatLng(lat,lng));map.setZoom(14);
+ curRegion=name;openPanel();renderPanel("opt");
+};
+window.__pnk=function(id){
+ var o=ALL.find(function(x){return x.id===id});if(!o)return;
+ curRegion=o.region;openPanel();renderPanel("opt");
+};
+function refreshLayers(){
+ if(!map)return;
+ var z=map.getZoom();
+ iwCloseAll(bubbleOvs);iwCloseAll(pinOvs);
+ if(z>=13.5){
+  regions.forEach(function(r){r.items.forEach(function(it){
+   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(it.lat,it.lon),content:pinDiv(it),offset:{x:0,y:-6},autoClose:false});
+   iw.open();pinOvs.push(iw);
+  })});
+ }else{
+  regions.forEach(function(r){
+   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(lat,lng),content:bubbleDiv(r),offset:{x:0,y:-6},autoClose:false});
+   iw.open();bubbleOvs.push(iw);
+  });
+ }
+}
+function initMap(){
+ try{
+  if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
+  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
+  window.__map=map;
+  map.on("zoom",refreshLayers);
+  refreshLayers();refreshAnchor();
+ }catch(e){
+  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
+ }
+}
 })();
 </script>
 </body>
