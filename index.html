@@ -257,7 +257,7 @@ function cSummary(k){
 }
 function renderCondbar(){
  condbar.innerHTML=CONDS.map(function(c){
-  var set=(k==='anchor')||C[k]>0;
+  var set=(c[0]==='anchor')||C[c[0]]>0;
   return '<div onclick="window.__cd(\''+c[0]+'\')" style="display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:12px;font-size:12px;cursor:pointer;white-space:nowrap;'
    +(activeCond===c[0]?'background:var(--kimi-color-background);border:1.5px solid var(--kimi-chart-1);color:var(--kimi-chart-1);font-weight:600;':(set?'background:color-mix(in srgb, var(--kimi-chart-1) 14%, transparent);color:var(--kimi-chart-1);font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)'))
    +'"><span style="font-size:14px">'+c[1]+'</span><span>'+c[2]+'</span><span style="font-size:11px;opacity:.8">'+cSummary(c[0])+'</span><span style="font-size:10px;opacity:.6">▾</span></div>';
