@@ -458,9 +458,16 @@ function boot(){
   ["touchstart","touchmove","touchend","touchcancel","wheel","gesturestart","gesturechange","pointerdown","pointermove"].forEach(function(t){
    sheet.addEventListener(t,function(e){e.stopPropagation()},{passive:true});
   });
-  document.getElementById("grabBar").addEventListener("pointerdown",function(e){
-   e.stopPropagation();e.preventDefault();window.__toggle();
-  });
+  var __lastT=0;
+  function grabToggle(e){
+   var n=Date.now();if(n-__lastT<400)return;__lastT=n;
+   if(e.stopPropagation)e.stopPropagation();
+   if(e.cancelable&&e.preventDefault)e.preventDefault();
+   window.__toggle();
+  }
+  var gb=document.getElementById("grabBar");
+  gb.addEventListener("pointerdown",grabToggle);
+  gb.addEventListener("touchstart",grabToggle,{passive:true});
  },"sheet-guard");
  if(errs.length){
   var eb=document.createElement("div");
