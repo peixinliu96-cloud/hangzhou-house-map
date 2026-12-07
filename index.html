@@ -30,7 +30,7 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
 .tmap-anchor .core{position:absolute;top:8px;left:8px;width:18px;height:18px;background:var(--c1);border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tmap-anchor .albl{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;font-weight:600;font-family:var(--sans)}
 
-.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.14);z-index:20;overflow:hidden;transition:height .28s cubic-bezier(.4,0,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:700px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.14);z-index:999;overflow:hidden;transition:height .28s cubic-bezier(.4,0,.2,1)}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:#D8D8DE;margin:8px auto 2px;cursor:pointer}
 .sheet .sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;height:calc(100% - 46px);padding:0 12px 16px}
 .bubbleW{background:#fff;color:#202027;border-radius:12px;padding:9px 13px;font-size:12px;line-height:1.45;box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;font-family:var(--sans)}
@@ -51,7 +51,7 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
     <div id="clearBtn" style="padding:8px 10px;border-radius:9px;font-size:12px;cursor:pointer;color:var(--neg);border:1px solid var(--neg);white-space:nowrap;font-weight:600;display:none">清除</div>
   </div>
   <div id="activeTags" style="display:flex;gap:5px;flex-wrap:wrap;padding:0 2px 6px"></div>
-  <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--bd)">
+  <div style="position:relative;z-index:0;border-radius:10px;overflow:hidden;border:1px solid var(--bd)">
     <div id="tmap" style="width:100%;height:62vh;min-height:430px"></div>
     <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--t3);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;z-index:5">腾讯地图 · 缩小看区域气泡 · 放大看小区</div>
     <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:15">
@@ -369,38 +369,31 @@ document.getElementById("profile").addEventListener("click",function(e){
 function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
 var map=null,markerB=null,markerP=null,markerA=null;
 function rr(x,a,b,w,hh,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+hh,r);x.arcTo(a+w,b+hh,a,b+hh,r);x.arcTo(a,b+hh,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function bubbleIcon(t1,t2){
- var W=260,H=96,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
- var x=cv.getContext("2d");x.scale(2,2);
- x.fillStyle="#fff";
- rr(x,4,4,W-8,H-34,14);x.fill();
- x.lineWidth=2;x.strokeStyle="#E4E4E9";x.stroke();
- x.beginPath();x.moveTo(W/2-11,H-30);x.lineTo(W/2,H-16);x.lineTo(W/2+11,H-30);x.closePath();x.fillStyle="#fff";x.fill();x.stroke();
- x.fillStyle="#202027";x.font="700 23px -apple-system,'PingFang SC',sans-serif";x.fillText(t1,18,38);
- x.fillStyle="#8B8B94";x.font="18px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,18,66);
- return cv.toDataURL();
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="260" height="96">'
+  +'<path d="M4 18 Q4 4 18 4 H242 Q256 4 256 18 V60 Q256 74 242 74 H142 L130 90 L118 74 H18 Q4 74 4 60 Z" fill="#ffffff" stroke="#E4E4E9" stroke-width="2"/>'
+  +'<text x="18" y="38" font-size="22" font-weight="700" fill="#202027" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t1)+'</text>'
+  +'<text x="18" y="64" font-size="17" fill="#8B8B94" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t2)+'</text></svg>';
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
 function pinIcon(t1,t2){
- var W=150,H=118,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
- var x=cv.getContext("2d");x.scale(2,2);
- x.beginPath();x.arc(W/2,34,26,0,Math.PI*2);x.fillStyle="#E5483D";x.fill();
- x.lineWidth=5;x.strokeStyle="#fff";x.stroke();
- x.beginPath();x.moveTo(W/2-13,54);x.lineTo(W/2,74);x.lineTo(W/2+13,54);x.closePath();x.fillStyle="#E5483D";x.fill();
- x.fillStyle="#fff";x.beginPath();x.arc(W/2,34,9,0,Math.PI*2);x.fill();
- x.fillStyle="#fff";rr(x,6,80,W-12,30,9);x.fill();x.lineWidth=1.5;x.strokeStyle="#E4E4E9";x.stroke();
- x.fillStyle="#202027";x.font="700 17px -apple-system,'PingFang SC',sans-serif";x.textAlign="center";
- x.fillText(t1,W/2,93);x.fillStyle="#8B8B94";x.font="14px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,W/2,107);x.textAlign="left";
- return cv.toDataURL();
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="150" height="118">'
+  +'<circle cx="75" cy="34" r="26" fill="#E5483D" stroke="#fff" stroke-width="5"/>'
+  +'<path d="M62 54 L75 74 L88 54 Z" fill="#E5483D"/>'
+  +'<circle cx="75" cy="34" r="9" fill="#fff"/>'
+  +'<rect x="6" y="80" width="138" height="30" rx="9" fill="#fff" stroke="#E4E4E9" stroke-width="1.5"/>'
+  +'<text x="75" y="93" font-size="16" font-weight="700" fill="#202027" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t1)+'</text>'
+  +'<text x="75" y="107" font-size="13" fill="#8B8B94" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(t2)+'</text></svg>';
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
 function anchorIcon(n){
- var W=180,H=96,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
- var x=cv.getContext("2d");x.scale(2,2);
- x.beginPath();x.arc(30,34,18,0,Math.PI*2);x.fillStyle="rgba(74,127,225,.25)";x.fill();
- x.lineWidth=4;x.strokeStyle="#4A7FE1";x.stroke();
- x.beginPath();x.arc(30,34,8,0,Math.PI*2);x.fillStyle="#4A7FE1";x.fill();
- x.fillStyle="rgba(17,24,39,.9)";rr(x,56,14,W-62,40,10);x.fill();
- x.fillStyle="#fff";x.font="700 18px -apple-system,'PingFang SC',sans-serif";x.fillText(n,70,40);
- return cv.toDataURL();
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="60">'
+  +'<circle cx="30" cy="30" r="18" fill="rgba(74,127,225,.25)" stroke="#4A7FE1" stroke-width="4"/>'
+  +'<circle cx="30" cy="30" r="8" fill="#4A7FE1"/>'
+  +'<rect x="56" y="10" width="118" height="40" rx="10" fill="rgba(17,24,39,.9)"/>'
+  +'<text x="70" y="36" font-size="17" font-weight="700" fill="#fff" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+esc(n)+'</text></svg>';
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
 function clearMarker(m){if(m){m.setMap(null)}return null}
 function refreshLayers(){
