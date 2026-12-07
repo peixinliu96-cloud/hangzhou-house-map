@@ -52,14 +52,17 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
   </div>
   <div id="activeTags" style="display:flex;gap:5px;flex-wrap:wrap;padding:0 2px 6px"></div>
   <div style="position:relative;z-index:0;border-radius:10px;overflow:hidden;border:1px solid var(--bd)">
-    <div id="tmap" style="width:100%;height:62vh;min-height:430px"></div>
+    <div id="tmap" style="width:100%;height:calc(100vh - 225px);min-height:480px"></div>
     <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--t3);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;z-index:5">腾讯地图 · 缩小看区域气泡 · 放大看小区</div>
     <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:15">
       <div onclick="window.__rs()" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--t2)">复位</div>
       <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)">⛶</div>
     </div>
     <div id="sheet" class="sheet" style="height:120px">
-      <div class="grab" id="grabBar"></div>
+      <div style="display:flex;align-items:center;justify-content:center;position:relative">
+      <div class="grab" id="grabBar" style="flex:0 0 auto"></div>
+      <div id="expandBtn" onclick="event.stopPropagation();if(window.__toggle)window.__toggle()" style="position:absolute;right:14px;top:-2px;font-size:12px;color:#4A7FE1;font-weight:600;cursor:pointer;padding:4px 8px">⤒ 全屏</div>
+    </div>
       <div id="panelBody" class="sheetBody" style="padding-top:2px"></div>
     </div>
   </div>
@@ -320,12 +323,26 @@ var body=a==="calc"?calcPanel():a==="commute"?commutePanel():a!=="opt"?lmList(a)
   });
  });
 }
-function openPanel(){panelOpen=true;document.getElementById("sheet").style.height="62%"}
-window.__toggle=function(){
+function openPanel(){setSheet("mid")}
+var sheetState="low";
+function setSheet(s){
+ sheetState=s;
+ var vh=window.innerHeight||844;
+ var mapTop=170;
+ try{mapTop=document.getElementById("tmap").getBoundingClientRect().top+window.scrollY}catch(e){}
+ var H={low:100,mid:Math.round(vh*0.42),high:Math.max(Math.round(vh-mapTop-150),Math.round(vh*0.5))};
+ var sh=document.getElementById("sheet");
+ if(sh)sh.style.height=H[s]+"px";
+ var eb=document.getElementById("expandBtn");
+ if(eb)eb.textContent=s==="high"?"⤓ 半屏":"⤒ 全屏";
+}
+function toggleSheet(){
  window.__togN=(window.__togN||0)+1;
- panelOpen=!panelOpen;
- document.getElementById("sheet").style.height=panelOpen?"62%":"120px";
-};
+ if(sheetState==="low")setSheet("mid");
+ else if(sheetState==="mid")setSheet("high");
+ else setSheet("low");
+}
+window.__toggle=toggleSheet;
 
 // ===== 底细档案 =====
 var PROFILES={
@@ -468,6 +485,9 @@ function boot(){
   var gb=document.getElementById("grabBar");
   gb.addEventListener("pointerdown",grabToggle);
   gb.addEventListener("touchstart",grabToggle,{passive:true});
+  document.getElementById("tmap").addEventListener("click",function(){
+   if(sheetState!=="low")setSheet("mid");
+  });
  },"sheet-guard");
  if(errs.length){
   var eb=document.createElement("div");
