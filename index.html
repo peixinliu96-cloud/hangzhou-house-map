@@ -394,9 +394,10 @@ window.__fs=function(){
 document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement)document.getElementById("fsBtn").textContent="⛶"});
 
 // ===== 启动 =====
+window.__bootLog=["boot@"+document.readyState];
 function boot(){
  var errs=[];
- function step(fn,name){try{fn()}catch(e){errs.push(name+":"+e.message)}}
+ function step(fn,name){try{fn();window.__bootLog.push(name+":ok")}catch(e){errs.push(name+":"+e.message);window.__bootLog.push(name+":ERR "+e.message)}}
  step(function(){renderCondbar()},"condbar");
  step(function(){bindConds()},"bind");
  step(function(){renderPanel("opt")},"panel");
@@ -406,12 +407,16 @@ function boot(){
   eb.textContent="启动错误(截图发我): "+errs.join(" | ");
   document.body.appendChild(eb);
  }
- setTimeout(function(){try{
-  if(typeof TMap!=="undefined"&&TMap.Map){initMap()}
-  else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 未加载（检查网络/白名单）<br>面板功能不受影响</div>'}
- }catch(e){}},80);
+ setTimeout(function(){
+  window.__bootLog.push("timer@80 TMap="+(typeof TMap)+" Map="+(typeof (window.TMap&&TMap.Map)));
+  try{
+   if(typeof TMap!=="undefined"&&TMap.Map){window.__bootLog.push("calling initMap");initMap();window.__bootLog.push("initMap done kids="+document.getElementById("tmap").children.length)}
+   else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 未加载（检查网络/白名单）<br>面板功能不受影响</div>';window.__bootLog.push("noSDK")}
+  }catch(e){window.__bootLog.push("timer ERR:"+e.message)}
+ },80);
+ window.__bootLog.push("boot registered");
 }
-if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",boot)}else{boot()}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){boot();window.__bootLog.push("boot via DCL")})}else{boot();window.__bootLog.push("boot immediate")}
 })();
 </script>
 </body>
