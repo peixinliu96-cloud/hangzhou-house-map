@@ -384,29 +384,49 @@ document.getElementById("profile").addEventListener("click",function(e){
 
 // ===== 腾讯地图 =====
 function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
-var map=null,bubbleOvs=[],pinOvs=[],anchorOv=null;
-function iwCloseAll(list){list.forEach(function(o){o.close()});list.length=0}
+var map=null,bubbleIws=null,pinIws=null,anchorOv=null,zoomTimer=null;
+function buildLayers(){
+ if(bubbleIws)return;
+ bubbleIws=[];pinIws=[];
+ regions.forEach(function(r){
+  var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+  var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+  var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(lat,lng),
+   content:'<div class="bubbleW" onclick="window.__blk(\''+r.name+'\')"><div class="t1">'+r.name+" "+r.items.length+'个</div><div class="t2">最优 <span class=score>'+r.best.total.toFixed(2)+"</span> · "+r.best.n+" "+r.best.price[0]+"-"+r.best.price[1]+'万</div></div>',
+   offset:{x:0,y:-6},autoClose:false});
+  iw.__open=false;bubbleIws.push(iw);
+ });
+ ALL.forEach(function(o){
+  var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(o.lat,o.lon),
+   content:'<div class="tmap-pin" onclick="window.__pnk('+o.id+')"><div class="dot"></div><div class="lbl">'+o.n+" "+Math.round((o.price[0]+o.price[1])/2)+'万</div></div>',
+   offset:{x:0,y:-6},autoClose:false});
+  iw.__open=false;iw.__o=o;pinIws.push(iw);
+ });
+}
+function setGroup(iws,on){
+ iws.forEach(function(iw){
+  if(on&&!iw.__open){iw.open();iw.__open=true}
+  else if(!on&&iw.__open){iw.close();iw.__open=false}
+ });
+}
 function refreshLayers(){
- if(!map)return;
+ if(!map||!bubbleIws)return;
  var z=map.getZoom();
- iwCloseAll(bubbleOvs);iwCloseAll(pinOvs);
- if(z>=13.5){
-  regions.forEach(function(r){r.items.forEach(function(it){
-   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(it.lat,it.lon),
-    content:'<div class="tmap-pin" onclick="window.__pnk('+it.id+')"><div class="dot"></div><div class="lbl">'+it.n+" "+Math.round((it.price[0]+it.price[1])/2)+'万</div></div>',
-    offset:{x:0,y:-6},autoClose:false});
-   iw.open();pinOvs.push(iw);
-  })});
- }else{
-  regions.forEach(function(r){
-   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
-   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
-   var iw=new TMap.InfoWindow({map:map,position:new TMap.LatLng(lat,lng),
-    content:'<div class="bubbleW" onclick="window.__blk(\''+r.name+'\')"><div class="t1">'+r.name+" "+r.items.length+'个</div><div class="t2">最优 <span class=score>'+r.best.total.toFixed(2)+"</span> · "+r.best.n+" "+r.best.price[0]+"-"+r.best.price[1]+'万</div></div>',
-    offset:{x:0,y:-6},autoClose:false});
-   iw.open();bubbleOvs.push(iw);
-  });
- }
+ setGroup(bubbleIws,z<13.5);
+ setGroup(pinIws,z>=13.5);
+}
+function refreshLayersDebounced(){
+ if(zoomTimer)clearTimeout(zoomTimer);
+ zoomTimer=setTimeout(refreshLayers,180);
+}
+function updateLayerPositions(){
+ if(!bubbleIws)return;
+ regions.forEach(function(r,ri){
+  var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+  var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+  bubbleIws[ri].setPosition(new TMap.LatLng(lat,lng));
+ });
+ pinIws.forEach(function(iw){iw.setPosition(new TMap.LatLng(iw.__o.lat,iw.__o.lon))});
 }
 function refreshAnchor(){
  if(!map)return;
@@ -417,21 +437,6 @@ function refreshAnchor(){
   offset:{x:0,y:-6},autoClose:false});
  anchorOv.open();
 }
-// 点地图空白处重建气泡层（复活被×关闭的气泡）
-window.__blk=function(name){
- var r=regions.find(function(x){return x.name===name});
- if(!r)return;
- var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
- var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
- if(map){map.setCenter(new TMap.LatLng(lat,lng));map.setZoom(14)}
- curRegion=name;curOptionId=null;openPanel();renderPanel("opt");
-};
-window.__pnk=function(id){
- var o=ALL.find(function(x){return x.id===id});
- if(!o)return;
- if(map){map.setCenter(new TMap.LatLng(o.lat,o.lon));map.setZoom(16)}
- curRegion=o.region;curOptionId=o.id;openPanel();renderPanel("opt");
-};
 function initMap(){
  try{
   if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
@@ -439,7 +444,8 @@ function initMap(){
   map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.09,120.22),zoom:10.6,minZoom:9,maxZoom:17});
   window.__map=map;
   setTimeout(autoGeocodeAll,1500);
-  map.on("zoom",refreshLayers);
+  buildLayers();
+  map.on("zoom",refreshLayersDebounced);
   map.on("click",refreshLayers);
   refreshLayers();refreshAnchor();
  }catch(e){
@@ -484,12 +490,11 @@ function applyGeoCache(){
 function autoGeocodeAll(){
  var i=0;
  function next(){
-  if(i>=ALL.length)return;
+  if(i>=ALL.length){updateLayerPositions();return;}
   var o=ALL[i];var done=false;
   geoOne(o.n,function(lat,lng){
    if(done)return;done=true;
    o.lat=Math.round(lat*1e5)/1e5;o.lon=Math.round(lng*1e5)/1e5;
-   if(map)refreshLayers();
    i++;setTimeout(next,120);
   });
   setTimeout(function(){if(!done){done=true;i++;next()}},2500);
