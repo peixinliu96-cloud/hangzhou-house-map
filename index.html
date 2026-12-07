@@ -29,6 +29,14 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
 @keyframes apulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.4);opacity:0}}
 .tmap-anchor .core{position:absolute;top:8px;left:8px;width:18px;height:18px;background:var(--c1);border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tmap-anchor .albl{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;font-weight:600;font-family:var(--sans)}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.14);z-index:20;overflow:hidden;transition:height .28s cubic-bezier(.4,0,.2,1)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#D8D8DE;margin:8px auto 2px;cursor:pointer}
+.sheet .sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;height:calc(100% - 46px);padding:0 12px 16px}
+.bubbleW{background:#fff;color:#202027;border-radius:12px;padding:9px 13px;font-size:12px;line-height:1.45;box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;font-family:var(--sans)}
+.bubbleW .t1{font-size:14px;font-weight:700}
+.bubbleW .t2{font-size:11px;color:#8B8B94}
+.bubbleW .score{color:#3BA272;font-weight:700}
 </style>
 </head>
 <body>
@@ -46,13 +54,16 @@ body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smo
   <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--bd)">
     <div id="tmap" style="width:100%;height:62vh;min-height:430px"></div>
     <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--t3);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;z-index:5">腾讯地图 · 缩小看区域气泡 · 放大看小区</div>
-    <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px">
+    <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:15">
       <div onclick="window.__rs()" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--t2)">复位</div>
       <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)">⛶</div>
     </div>
+    <div id="sheet" class="sheet" style="height:120px">
+      <div class="grab" onclick="window.__toggle()"></div>
+      <div id="sheetHead" style="font-size:13px;font-weight:600;color:var(--t2);text-align:center;padding-bottom:6px"></div>
+      <div id="panelBody" class="sheetBody"></div>
+    </div>
   </div>
-  <div id="handle" onclick="window.__toggle&&window.__toggle()" style="text-align:center;padding:6px 0 4px;cursor:pointer;color:var(--t4);font-size:12px;border-top:1px solid var(--bd);user-select:none;background:var(--bg);border-radius:10px 10px 0 0">▾ 展开选项面板</div>
-  <div id="panelBody" style="display:none;background:var(--bg);padding:4px 10px 14px"></div>
 </div>
 <div id="profile" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
 <script>
@@ -295,6 +306,10 @@ function tabsHTML(a){
 }
 function renderPanel(a){
  curTab=a;
+ var r=regions.find(function(x){return x.name===curRegion})||regions[0];
+ var filtered=r.items.filter(passC).length;
+ var sh=document.getElementById("sheetHead");
+ if(sh)sh.innerHTML=r.name+" · "+filtered+"个选项"+(filtered?(" · 最优 "+r.items.slice().sort(function(x,y){return y.total-x.total})[0].total.toFixed(2)):"");
  var body=a==="calc"?calcPanel():a==="commute"?commutePanel():a!=="opt"?lmList(a):optList();
  var panel=document.getElementById("panelBody");
  panel.innerHTML=(a==="calc"?"":tabsHTML(a))+body;
@@ -310,11 +325,10 @@ function renderPanel(a){
   });
  });
 }
-function openPanel(){panelOpen=true;document.getElementById("panelBody").style.display="block";document.getElementById("handle").textContent="▾ 收起面板看全图"}
+function openPanel(){panelOpen=true;document.getElementById("sheet").style.height="62%"}
 window.__toggle=function(){
  panelOpen=!panelOpen;
- document.getElementById("panelBody").style.display=panelOpen?"block":"none";
- document.getElementById("handle").textContent=panelOpen?"▾ 收起面板看全图":"▴ 展开选项面板";
+ document.getElementById("sheet").style.height=panelOpen?"62%":"120px";
 };
 
 // ===== 底细档案 =====
@@ -358,11 +372,12 @@ function rr(x,a,b,w,hh,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+hh,r
 function bubbleIcon(t1,t2){
  var W=260,H=96,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;
  var x=cv.getContext("2d");x.scale(2,2);
- x.fillStyle="rgba(17,24,39,.92)";
+ x.fillStyle="#fff";
  rr(x,4,4,W-8,H-34,14);x.fill();
- x.beginPath();x.moveTo(W/2-11,H-30);x.lineTo(W/2,H-16);x.lineTo(W/2+11,H-30);x.closePath();x.fill();
- x.fillStyle="#fff";x.font="700 23px -apple-system,'PingFang SC',sans-serif";x.fillText(t1,18,38);
- x.fillStyle="rgba(255,255,255,.85)";x.font="18px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,18,66);
+ x.lineWidth=2;x.strokeStyle="#E4E4E9";x.stroke();
+ x.beginPath();x.moveTo(W/2-11,H-30);x.lineTo(W/2,H-16);x.lineTo(W/2+11,H-30);x.closePath();x.fillStyle="#fff";x.fill();x.stroke();
+ x.fillStyle="#202027";x.font="700 23px -apple-system,'PingFang SC',sans-serif";x.fillText(t1,18,38);
+ x.fillStyle="#8B8B94";x.font="18px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,18,66);
  return cv.toDataURL();
 }
 function pinIcon(t1,t2){
@@ -372,9 +387,9 @@ function pinIcon(t1,t2){
  x.lineWidth=5;x.strokeStyle="#fff";x.stroke();
  x.beginPath();x.moveTo(W/2-13,54);x.lineTo(W/2,74);x.lineTo(W/2+13,54);x.closePath();x.fillStyle="#E5483D";x.fill();
  x.fillStyle="#fff";x.beginPath();x.arc(W/2,34,9,0,Math.PI*2);x.fill();
- x.fillStyle="rgba(17,24,39,.92)";rr(x,6,80,W-12,30,9);x.fill();
- x.fillStyle="#fff";x.font="700 17px -apple-system,'PingFang SC',sans-serif";x.textAlign="center";
- x.fillText(t1,W/2,93);x.font="14px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,W/2,107);x.textAlign="left";
+ x.fillStyle="#fff";rr(x,6,80,W-12,30,9);x.fill();x.lineWidth=1.5;x.strokeStyle="#E4E4E9";x.stroke();
+ x.fillStyle="#202027";x.font="700 17px -apple-system,'PingFang SC',sans-serif";x.textAlign="center";
+ x.fillText(t1,W/2,93);x.fillStyle="#8B8B94";x.font="14px -apple-system,'PingFang SC',sans-serif";x.fillText(t2,W/2,107);x.textAlign="left";
  return cv.toDataURL();
 }
 function anchorIcon(n){
