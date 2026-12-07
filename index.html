@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+function initMap(){
+ try{
+  if(typeof TMap==="undefined"||!TMap.Map||!TMap.InfoWindow)throw new Error("SDK unavailable");
+  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
+  map.on("zoom",refreshLayers);
+  refreshLayers();refreshAnchor();
+ }catch(e){
+  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图初始化失败：'+e.message+'<br>面板功能不受影响</div>';
+ }
+}
+
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -349,29 +360,7 @@ function refreshAnchor(){
  var Cls=eval("(class extends TMap.DOMOverlay{constructor(opt){super(opt);this.o=opt}onInit(opt){this.position=opt.position;this.n=opt.n}onUpdate(){if(!this.div){this.div=document.createElement(\'div\');this.div.className=\'tmap-anchor\';this.div.innerHTML=\'<div class=\\'ring\\'></div><div class=\\'core\\'></div><div class=\\'albl\\'>\'+this.n+\'</div>\';this.getElement().appendChild(this.div)}this.updateDomPosition([this.position.lng,this.position.lat])}})");
  anchorOv=new Cls({map:map,position:new TMap.LatLng(a.lat,a.lon),n:a.n});
 }
-function initMap(){
- try{
-  if(typeof TMap==="undefined"||!TMap.DOMOverlay||!TMap.Map)throw new Error("SDK unavailable");
-  var bubbleClass=(function(){
-   return function(o){
-    var Cls=eval("(class extends TMap.DOMOverlay{constructor(opt){super(opt);this.o=opt}onInit(opt){this.position=opt.position;this.region=opt.region}onUpdate(){if(!this.div){var r=this.region;var self=this;this.div=document.createElement(\'div\');this.div.className=\'tmap-bubble\';this.div.innerHTML=\'<div class=\\'t1\\'>\'+r.name+\' \'+r.items.length+\'个</div><div class=\\'t2\\'>最优 \'+r.best.total.toFixed(2)+\' · \'+r.best.n+\' \'+r.best.price[0]+\'-\'+r.best.price[1]+\'万</div>\';this.div.addEventListener(\'click\',function(){map.setCenter(self.position);map.setZoom(14);curRegion=r.name;openPanel();renderPanel(\'opt\')});this.getElement().appendChild(this.div)}this.updateDomPosition([this.position.lng,this.position.lat])}})");
-    return new Cls(o);
-   };
-  })();
-  BubbleOv=bubbleClass;
-  PinOv=(function(){
-   return function(o){
-    var Cls=eval("(class extends TMap.DOMOverlay{constructor(opt){super(opt);this.o=opt}onInit(opt){this.position=opt.position;this.item=opt.item;this.region=opt.region}onUpdate(){if(!this.div){var it=this.item;var self=this;this.div=document.createElement(\'div\');this.div.className=\'tmap-pin\';this.div.innerHTML=\'<div class=\\'dot\\'></div><div class=\\'lbl\\'>\'+it.n+\' \'+Math.round((it.price[0]+it.price[1])/2)+\'万</div>\';this.div.addEventListener(\'click\',function(){curRegion=self.region.name;openPanel();renderPanel(\'opt\')});this.getElement().appendChild(this.div)}this.updateDomPosition([this.position.lng,this.position.lat])}})");
-    return new Cls(o);
-   };
-  })();
-  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
-  map.on("zoom",refreshLayers);
-  refreshLayers();refreshAnchor();
- }catch(e){
-  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图组件未加载（检查网络或 key 白名单）<br>面板功能不受影响</div>';
- }
-}
+
 window.__rs=function(){if(map)map.setZoomAndCenter(10.6,new TMap.LatLng(30.20,120.22))};
 
 // ===== 全屏 =====
