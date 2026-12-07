@@ -5,635 +5,418 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>杭州购房决策地图 · 150-170万</title>
 <script>
-// 兼容性 polyfill：老浏览器/无头环境缺 matchMedia 时兜底（真浏览器原生不受影响）
 if(!window.matchMedia){window.matchMedia=function(q){return{matches:false,media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}}}}
 </script>
 <script defer src="https://map.qq.com/api/gljs?v=1.exp&key=CJDBZ-CZ76H-ESPDQ-W2FND-R4V77-ZLFLO"></script>
 <style>
-.tmap-bubble{position:relative;background:rgba(17,24,39,.88);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.45;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;transform:translate(-50%,-118%)}
+:root{
+  --c1:#4A7FE1; --pos:#3BA272; --neg:#D5495C; --t1:#202027; --t2:#565660; --t3:#8B8B94; --t4:#B9B9C2;
+  --bg:#FFFFFF; --bg2:#F3F3F6; --bd:#E4E4E9; --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:#EDEDF1;color:var(--t1);-webkit-font-smoothing:antialiased}
+.wrap{max-width:700px;margin:0 auto;padding:10px 10px 40px}
+.fakefs{position:fixed;inset:0;z-index:200;background:#fff!important;overflow-y:auto;border-radius:0!important}
+.tmap-bubble{position:relative;background:rgba(17,24,39,.88);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.45;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;transform:translate(-50%,-118%);font-family:var(--sans)}
 .tmap-bubble:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(17,24,39,.88);border-bottom:none}
 .tmap-bubble .t1{font-size:13px;font-weight:700}
 .tmap-bubble .t2{font-size:11px;opacity:.85}
 .tmap-pin{position:relative;width:26px;height:26px;cursor:pointer;transform:translate(-50%,-100%)}
 .tmap-pin .dot{width:22px;height:22px;background:#E5483D;border:2.5px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,.3);position:absolute;top:0;left:2px}
-.tmap-pin .lbl{position:absolute;top:26px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #E4E4E9;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12);color:#202027;font-weight:600}
+.tmap-pin .lbl{position:absolute;top:26px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--bd);border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--t1);font-weight:600;font-family:var(--sans)}
 .tmap-anchor{position:relative;width:34px;height:34px;cursor:pointer;transform:translate(-50%,-100%)}
-.tmap-anchor .ring{position:absolute;inset:0;border:2px solid #4A7FE1;border-radius:50%;animation:apulse 2s infinite}
+.tmap-anchor .ring{position:absolute;inset:0;border:2px solid var(--c1);border-radius:50%;animation:apulse 2s infinite}
 @keyframes apulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.4);opacity:0}}
-.tmap-anchor .core{position:absolute;top:8px;left:8px;width:18px;height:18px;background:#4A7FE1;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.tmap-anchor .albl{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#4A7FE1;color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;font-weight:600}
-</style>
-<style>
-:root{
-  --kimi-chart-1:#4A7FE1; --kimi-chart-2:#E8A23D;
-  --kimi-color-positive:#3BA272; --kimi-color-danger:#D5495C;
-  --kimi-color-text-primary:#202027; --kimi-color-text-secondary:#565660;
-  --kimi-color-text-tertiary:#8B8B94; --kimi-color-text-quaternary:#B9B9C2;
-  --kimi-color-background:#FFFFFF; --kimi-color-background-secondary:#F3F3F6;
-  --kimi-color-border:#E4E4E9;
-  --kimi-font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--kimi-font-sans);background:#EDEDF1;color:var(--kimi-color-text-primary);-webkit-font-smoothing:antialiased}
-.wrap{max-width:700px;margin:0 auto;padding:10px 10px 40px}
-.header{padding:8px 4px 10px}
-.header h1{font-size:19px;font-weight:700}
-.header p{font-size:12px;color:var(--kimi-color-text-tertiary);margin-top:2px}
-
-.fakefs{position:fixed;inset:0;z-index:200;background:var(--kimi-color-background)!important;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:0!important}
+.tmap-anchor .core{position:absolute;top:8px;left:8px;width:18px;height:18px;background:var(--c1);border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tmap-anchor .albl{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:var(--c1);color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;white-space:nowrap;font-weight:600;font-family:var(--sans)}
 </style>
 </head>
 <body>
 <div class="wrap" id="fsWrap">
-  <div class="header">
-    <h1>杭州购房决策地图</h1>
-    <p>预算 150–170 万 · 成交口径 · 37 选项八维加权 · 数据截至 2026-12-07</p>
+  <div style="padding:8px 4px 10px">
+    <div style="font-size:19px;font-weight:700">杭州购房决策地图</div>
+    <div style="font-size:12px;color:var(--t3);margin-top:2px">预算 150–170 万 · 成交口径 · 34 选项八维加权 · 腾讯底图 · 数据截至 2026-12-07</div>
   </div>
-
-  <div style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--kimi-color-background);border:1px solid var(--kimi-color-border);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:4px;">
-    <select id="dimSel" style="padding:9px 10px;border-radius:9px;border:1px solid #E4E4E9;font-size:14px;background:#F3F3F6;font-weight:600;flex:0 0 auto"></select>
-    <select id="valSel" style="flex:1;padding:9px 10px;border-radius:9px;border:1px solid #E4E4E9;font-size:14px;background:#FFFFFF"></select>
-    <div id="clearBtn" onclick="window.__cc()" style="padding:8px 10px;border-radius:9px;font-size:12px;cursor:pointer;color:#D5495C;border:1px solid #D5495C;white-space:nowrap;font-weight:600;display:none">清除</div>
+  <div style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:4px">
+    <select id="dimSel" style="padding:9px 10px;border-radius:9px;border:1px solid var(--bd);font-size:14px;background:var(--bg2);font-weight:600;flex:0 0 auto"></select>
+    <select id="valSel" style="flex:1;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);font-size:14px;background:var(--bg)"></select>
+    <div id="clearBtn" style="padding:8px 10px;border-radius:9px;font-size:12px;cursor:pointer;color:var(--neg);border:1px solid var(--neg);white-space:nowrap;font-weight:600;display:none">清除</div>
   </div>
-  <div id="activeTags" style="display:flex;gap:5px;flex-wrap:wrap;padding:0 2px 6px;"></div>
-  
-
-  <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--kimi-color-border);">
-    <div id="tmap" style="width:100%;height:62vh;min-height:430px;"></div>
-    <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#8B8B94;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;z-index:5;font-family:var(--kimi-font-sans)">腾讯地图 · 缩小看区域气泡 · 放大看小区</div>
+  <div id="activeTags" style="display:flex;gap:5px;flex-wrap:wrap;padding:0 2px 6px"></div>
+  <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--bd)">
+    <div id="tmap" style="width:100%;height:62vh;min-height:430px"></div>
+    <div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--t3);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;z-index:5">腾讯地图 · 缩小看区域气泡 · 放大看小区</div>
+    <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px">
+      <div onclick="window.__rs()" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--t2)">复位</div>
+      <div onclick="window.__fs()" id="fsBtn" style="width:30px;height:30px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)">⛶</div>
+    </div>
   </div>
-  </div>
-
-  <div id="toolrow" style="display:flex;gap:5px;overflow-x:auto;padding:10px 2px 4px;align-items:center;"></div>
-  <div id="inputrow" style="display:none;padding:2px 2px 6px;"></div>
-
-  <div id="handle" onclick="window.__toggle()" style="text-align:center;padding:6px 0 4px;cursor:pointer;color:var(--kimi-color-text-quaternary);font-size:12px;border-top:1px solid var(--kimi-color-border);user-select:none;background:var(--kimi-color-background);border-radius:10px 10px 0 0;">
-    <span id="handleTxt">▾ 展开选项面板</span>
-  </div>
-  <div id="panelBody" style="display:none;background:var(--kimi-color-background);padding:4px 10px 14px;"></div>
-  <div id="profile" style="display:none;position:fixed;inset:0;background:var(--kimi-color-background);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;"></div>
+  <div id="handle" onclick="window.__toggle()" style="text-align:center;padding:6px 0 4px;cursor:pointer;color:var(--t4);font-size:12px;border-top:1px solid var(--bd);user-select:none;background:var(--bg);border-radius:10px 10px 0 0">▾ 展开选项面板</div>
+  <div id="panelBody" style="display:none;background:var(--bg);padding:4px 10px 14px"></div>
 </div>
-
+<div id="profile" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
 <script>
 (function(){
-  function px(l){return (l-119.90)/0.80*100}
-  function py(t){return (30.50-t)/0.48*100}
-  function dist(a,b,c,d){var dy=(b-d)*111,dx=(a-c)*96;return Math.sqrt(dx*dx+dy*dy)}
-  var W=[.25,.20,.20,.10,.08,.06,.06,.05];
-  var DIMS=['房龄','通勤','成本','流动性','医院','商业','物业','学校'];
-  var SVGNS='http://www.w3.org/2000/svg';
-  function el(n,at){var e=document.createElementNS(SVGNS,n);for(var k in at)e.setAttribute(k,at[k]);return e}
-  function txt(x,y,fs,fill,content,anchor,ex){var t=el('text',{x:x,y:y,'font-size':fs,fill:fill,'data-fsv':fs,'style':'font-family:var(--kimi-font-sans)'});
-    if(anchor)t.setAttribute('text-anchor',anchor);if(ex)for(var k in ex)t.setAttribute(k,ex[k]);t.textContent=content;return t}
+"use strict";
+var W=[0.25,0.20,0.20,0.10,0.08,0.06,0.06,0.05];
+var DIMS=["房龄","通勤","成本","流动性","医院","商业","物业","学校"];
+var ANCHORS={
+ haikang:{n:"海康威视（阡陌路）",lon:120.225,lat:30.225},
+ wangyi:{n:"网易大厦（网商路）",lon:120.20,lat:30.215},
+ ali:{n:"阿里巴巴滨江园区",lon:120.215,lat:30.21},
+ huawei:{n:"华为杭研所（江陵路）",lon:120.22,lat:30.235},
+ jili:{n:"吉利钱塘基地（大江东）",lon:120.55,lat:30.27},
+ sjj:{n:"钱江世纪城",lon:120.24,lat:30.24},
+ cbd:{n:"钱江新城·市民中心（过江）",lon:120.21,lat:30.255}
+};
+var RIVER_LAT=30.245;
+var MEASURED={"中兴和园|wangyi":{car:16},"滨康二苑|haikang":{metro:34},"滨康二苑|wangyi":{metro:36},"滨纷城|haikang":{metro:80},"滨纷城|wangyi":{metro:82}};
 
-  var QQ_KEY='CJDBZ-CZ76H-ESPDQ-W2FND-R4V77-ZLFLO';
-  var map=null, bubbleOvs=[], pinOvs=[], anchorOv=null, focusRegion=null;
-  function BubbleOv(o){this.o=o}
-  function PinOv(o){this.o=o}
-  function regionCenter(r){var items=r.items;return {lng:items.reduce(function(a,b){return a+b.lon},0)/items.length,lat:items.reduce(function(a,b){return a+b.lat},0)/items.length}}
-  function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
-  function refreshLayers(){
-   if(!map)return;
-   var z=map.getZoom();
-   clearOvs(bubbleOvs);clearOvs(pinOvs);
-   if(z>=13.5){
-    // 小区水滴 pin 层
-    regions.forEach(function(r){
-     r.items.forEach(function(it){
-      var ov=new PinOv({map:map,position:new TMap.LatLng(it.lat,it.lon),item:it,onClick:function(){curR=r;openPanel();renderPanel('opt')}});
-      pinOvs.push(ov);
-     });
-    });
-   }else{
-    // 区域气泡层
-    regions.forEach(function(r){
-     var c=regionCenter(r);
-     var ov=new BubbleOv({map:map,position:new TMap.LatLng(c.lat,c.lng),region:r,onClick:function(){
-      map.setCenter(new TMap.LatLng(c.lat,c.lng));map.setZoom(14);
-      curR=r;openPanel();renderPanel('opt');
-     }});
-     bubbleOvs.push(ov);
-    });
-   }
-  }
-  function refreshAnchor(){
-   if(!map)return;
-   if(anchorOv){anchorOv.setMap(null);anchorOv=null}
-   var a=ANCHORS[C.anchor];
-   if(!a)return;
-   if(!TMap.DOMOverlay)return;
-   var Ov=function(o){this.o=o};
-   Ov.prototype=new TMap.DOMOverlay();
-   Ov.prototype.onInit=function(o){this.position=o.position;this.n=o.n};
-   Ov.prototype.onUpdate=function(){
-    if(!this.div){this.div=document.createElement('div');this.div.className='tmap-anchor';this.div.innerHTML='<div class="ring"></div><div class="core"></div><div class="albl">'+this.n+'</div>';this.getElement().appendChild(this.div)}
-    this.updateDomPosition([this.position.lng,this.position.lat]);
-   };
-   anchorOv=new Ov({map:map,position:new TMap.LatLng(a.lat,a.lon),n:a.n});
-  }
-  function initMap(){
-   try{
-    if(typeof TMap==='undefined'||!TMap.DOMOverlay||!TMap.Map){document.getElementById('tmap').innerHTML='<div style="padding:40px;text-align:center;font-size:13px;color:#8B8B94">地图组件加载失败（网络或域名白名单）<br>业务功能在下方面板不受影响</div>';return}
-    BubbleOv.prototype=new TMap.DOMOverlay();
-    BubbleOv.prototype.onInit=function(o){this.position=o.position;this.onClick=o.onClick};
-    BubbleOv.prototype.onUpdate=function(){
-     if(!this.div){
-      var r=this.o.region;
-      this.div=document.createElement('div');this.div.className='tmap-bubble';
-      this.div.innerHTML='<div class="t1">'+r.name+' '+r.items.length+'个</div><div class="t2">最优 '+r.best.total.toFixed(2)+' · '+r.best.n+' '+r.best.price[0]+'-'+r.best.price[1]+'万</div>';
-      if(this.onClick)this.div.addEventListener('click',this.onClick);
-      this.getElement().appendChild(this.div);
-     }
-     this.updateDomPosition([this.position.lng,this.position.lat]);
-    };
-    PinOv.prototype=new TMap.DOMOverlay();
-    PinOv.prototype.onInit=function(o){this.position=o.position;this.onClick=o.onClick};
-    PinOv.prototype.onUpdate=function(){
-     if(!this.div){
-      var it=this.o.item;
-      this.div=document.createElement('div');this.div.className='tmap-pin';
-      this.div.innerHTML='<div class="dot"></div><div class="lbl">'+it.n+' '+Math.round((it.price[0]+it.price[1])/2)+'万</div>';
-      if(this.onClick)this.div.addEventListener('click',this.onClick);
-      this.getElement().appendChild(this.div);
-     }
-     this.updateDomPosition([this.position.lng,this.position.lat]);
-    };
-    map=new TMap.Map(document.getElementById('tmap'),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
-    map.on('zoom',function(){refreshLayers()});
-    refreshLayers();refreshAnchor();
-   }catch(e){document.getElementById('tmap').innerHTML='<div style="padding:40px;text-align:center;font-size:13px;color:#8B8B94">地图初始化失败：'+e.message+'</div>'}
-  }
-  window.__zm=function(){};window.__rs=function(){if(map)map.setZoomAndCenter(10.6,new TMap.LatLng(30.20,120.22))};
-var regions=[
-   {name:'义桥',note:'五盘分层最完整，锚定成交1.35万',cx:120.20,cy:30.13,items:[
-     ['悦风荷锦庭',120.20,30.13,[5,3,4,4,2,4,5,3],'首选：无硬伤，争取物业+成本+流速',[123,131]],
-     ['万科江湾城',120.22,30.12,[4,3,5,4,2,2,5,4],'108-137万+流速，比悦风小10㎡',[108,137]],
-     ['东旭府',120.18,30.11,[4,3,5,2,2,1,3,4],'接飞刀：砍到1.1万内才成立',[100,108]],
-     ['御景蓝湾',120.16,30.10,[3,3,2,5,2,2,2,4],'流速王靠-19%降价，回迁混居',[140,172]],
-     ['绿都金域三江',120.14,30.09,[1,3,5,1,2,2,3,3],'90-95万最低单价但1300天库存癌',[90,95]]]},
-   {name:'临浦',note:'次新定价坟场：唯一理性入口103-130万',cx:120.25,cy:30.16,items:[
-     ['德信临望宸府',120.25,30.16,[5,3,5,2,2,1,4,4],'价格武器，避免商业36min',[103,130]],
-     ['临雅苑',120.24,30.15,[4,3,5,3,2,2,3,3],'实价水分3.4%，平庸但诚实',[104,136]],
-     ['滨望之宸',120.27,30.17,[5,3,3,1,2,1,3,3],'年成交4套，被兄弟盘覆盖',[130,155]],
-     ['滨江交投临澜之城',120.29,30.18,[5,3,2,1,2,1,5,3],'贵67%无成交验证，信仰盘',[135,178]]]},
-   {name:'蜀山',note:'浙二总部2026+15号线2028双兑现',cx:120.26,cy:30.17,items:[
-     ['江湘云庐',120.26,30.17,[5,4,2,3,4,2,3,3],'争取房龄0+浙二，避免增值税100%',[142,160]]]},
-   {name:'新塘',note:'确定性之王',cx:120.32,cy:30.20,items:[
-     ['滨旭府',120.32,30.20,[5,3,2,3,3,3,5,5],'满二唯一60%+学校已核，贵20万买确定性',[145,155]]]},
-   {name:'戴村',note:'全杭州地板价0.77万起',cx:120.18,cy:30.06,items:[
-     ['时光之宸',120.18,30.06,[5,2,5,3,1,1,3,2],'70-95万，配套全空',[70,95]]]},
-   {name:'大江东',cross:true,note:'过江开关：89㎡=75-143万带宽2.5倍',cx:120.52,cy:30.31,items:[
-     ['潮闻天下',120.55,30.29,[4,2,5,5,4,2,3,1],'流速9套/3月第一，水分81%照成交砍',[75,105]],
-     ['大江之星',120.52,30.31,[3,2,5,3,4,4,5,3],'甜点位：281m地铁+满五+105万',[105,110]],
-     ['阳光名城',120.50,30.33,[3,2,5,3,4,4,3,2],'75-112万+永旺12min',[75,112]],
-     ['江与城',120.56,30.32,[4,2,2,3,4,5,5,5],'学区划片内+龙湖+天街',[149,182]],
-     ['花漾里',120.54,30.34,[5,2,2,2,4,4,3,5],'学区划片内，站21min',[170,190]],
-     ['钱塘一品',120.51,30.30,[2,2,5,3,4,3,3,2],'332m贴站，85-109万',[85,109]],
-     ['湖映里',120.58,30.30,[5,2,2,1,4,3,5,1],'年成交2套零流速信仰盘',[163,188]],
-     ['融创城',120.57,30.28,[4,2,2,2,4,5,2,2],'破发-12%未止+出险',[165,180]],
-     ['金色和庄',120.49,30.31,[4,2,2,2,4,3,3,3],'实价3.4%贵得干净',[130,143]]]},
-   {name:'滨江',note:'200万内=零成交流动性生态位',cx:120.22,cy:30.22,items:[
-     ['滨康二苑',120.22,30.22,[1,4,2,1,4,5,3,4],'82㎡落地196万，唯一有热度',[185,196]],
-     ['长兴苑',120.24,30.20,[1,3,2,1,3,4,2,4],'102㎡无电梯185万落地',[165,185]],
-     ['长江小区',120.25,30.24,[1,3,2,1,3,3,2,3],'预算内仅52-56㎡',[150,170]],
-     ['滨安小区',120.20,30.24,[1,4,1,1,3,3,1,3],'190万起无货+安置',[190,210]],
-     ['铁岭花园',120.18,30.25,[1,2,2,1,2,3,2,3],'54㎡=150万泡沫出清',[150,183]]]},
-   {name:'城厢/北干',note:'配套最成熟，交易摩擦最重',cx:120.27,cy:30.20,items:[
-     ['回澜南园',120.27,30.20,[1,2,3,3,3,3,2,5],'真回澜学区，18套/年唯一流动性',[102,130]],
-     ['柠檬公寓',120.29,30.21,[1,3,2,1,3,5,3,3],'电梯独栋孤品+商圈112m',[138,160]],
-     ['金城花园',120.26,30.22,[1,2,2,1,3,2,1,2],'使用权混居+学区证伪，全场最险',[115,130]]]},
-   {name:'白马湖',note:'你曾关闭，通勤数据已翻案',cx:120.20,cy:30.17,items:[
-     ['中兴和园',120.20,30.17,[1,5,2,3,2,2,3,4],'网易16min+租售比3.07%第一',[145,170]],
-     ['冠山小区',120.19,30.16,[2,3,3,2,2,2,2,4],'100-115万成交，混居',[100,115]]]},
-   {name:'闻堰',note:'放弃档房龄+优先档流动性唯一错位',cx:120.18,cy:30.15,items:[
-     ['戈雅公寓',120.18,30.15,[1,5,3,5,3,3,2,3],'109㎡=165万满五唯一，12套/3月，房龄17-19年',[165,188]]]},
-   {name:'临平北',cross:true,note:'超60min半径但租售比3.5%第一',cx:120.30,cy:30.42,items:[
-     ['滨纷城',120.30,30.42,[5,1,4,2,3,3,5,3],'资产最健康，通勤74-89min',[120,150]]]},
-   {name:'富阳银湖',note:'零二手市场的新房存货',cx:119.95,cy:30.12,items:[
-     ['沁悦宸轩',119.95,30.12,[5,3,2,1,3,1,1,2],'宋都暴雷+自持22%+无地铁',[167,181]]]}
-  ];
-  var MEASURED={'中兴和园|wangyi':{car:16},'滨康二苑|haikang':{metro:34},'滨康二苑|wangyi':{metro:36},'滨纷城|haikang':{metro:80},'滨纷城|wangyi':{metro:82}};
-  function total(s){return s.reduce(function(a,v,i){return a+v*W[i]},0)}
-  function col(t){return t>=3.5?'var(--kimi-color-positive)':(t<3.0?'var(--kimi-color-danger)':'var(--kimi-color-text-tertiary)')}
-  function commute(ilo,ila,ak){var a=ANCHORS[ak];var d=dist(ilo,ila,a.lon,a.lat);
-    var cr=(ila-RIVER_LAT)*(a.lat-RIVER_LAT)<0;
-    return {car:Math.round(d*1.35/24*60+8+(cr?12:0)),metro:Math.round(d*1.45/32*60+14+(cr?18:0)),cross:cr}}
-  var ALL=[];regions.forEach(function(r){r.items.forEach(function(it){it.total=Math.round(total(it[3])*100)/100;ALL.push({n:it[0],region:r.name,cross:r.cross,lon:it[1],lat:it[2],s:it[3],total:it.total,tip:it[4],price:it[5]})});r.best=Math.max.apply(null,r.items.map(function(i){return i.total}))});
-  function commOf(it){var ak=(typeof C!=='undefined'&&C&&C.anchor)?C.anchor:'haikang';var m=MEASURED[it.n+'|'+ak];var e=commute(it.lon,it.lat,ak);
-    var car=m&&m.car?m.car:e.car,metro=m&&m.metro?m.metro:e.metro;return {car:car,metro:metro,best:Math.min(car,metro),measured:!!m,cross:e.cross}}
-
-  var ag=document.getElementById('anchorG');
-  function drawAnchor(ak){ag.innerHTML='';var a=ANCHORS[ak];
-    var m=el('g',{transform:'translate('+px(a.lon)+','+py(a.lat)+')'});
-    m.appendChild(el('circle',{r:'3.2','data-rv':'3.2',fill:'none',stroke:'var(--kimi-color-danger)','stroke-width':'1','data-sv':'1','stroke-dasharray':'1.5,1.2','vector-effect':'non-scaling-stroke'}));
-    m.appendChild(el('circle',{r:'1.3','data-rv':'1.3',fill:'var(--kimi-color-danger)'}));
-    m.appendChild(txt(4,-3,2.8,'var(--kimi-color-danger)',a.n));ag.appendChild(m);apply()}
-
-  var g=document.getElementById('dots'),gl=document.getElementById('geoLabels');
-  regions.forEach(function(r){
-    var bi=r.items.find(function(i){return i.total===r.best});
-    var pr=6.5+(r.best-1.6)*1.5;
-    var grp=el('g',{'data-rgn':r.name});
-    grp.style.cursor='pointer';
-    var c=el('circle',{cx:px(bi[1]),cy:py(bi[2]),r:pr.toFixed(1),'data-rv':pr.toFixed(1),
-      fill:'color-mix(in srgb, var(--kimi-chart-1) 22%, transparent)',
-      stroke:'var(--kimi-chart-1)','stroke-width':'1.7','data-sv':'1.7'});
-    if(r.cross)c.setAttribute('stroke-dasharray','2.2,1.8');
-    grp.appendChild(c);
-    var core=el('circle',{cx:px(bi[1]),cy:py(bi[2]),r:'1.6','data-rv':'1.6',fill:'var(--kimi-chart-1)'});
-    grp.appendChild(core);
-    var t=txt(px(bi[1]),py(bi[2])+pr+4.2,2.9,'var(--kimi-color-text-primary)',r.name+' '+r.best.toFixed(2),'middle');
-    t.setAttribute('font-weight','600');
-    t.setAttribute('data-fsv','2.9');gl.appendChild(t);
-    (function(rr){grp.addEventListener('click',function(){curR=rr;openPanel();renderPanel('opt')})})(r);
-    g.appendChild(grp);
-  });
-
-  var LM=[
-    ['渔浦小学',120.185,30.135,'edu'],['义桥实验学校',120.19,30.14,'edu'],['三江小学',120.195,30.125,'edu'],
-    ['东藩小学',120.26,30.16,'edu'],['临浦镇中',120.27,30.165,'edu'],['启成实验学校',120.55,30.315,'edu'],
-    ['钱江小学',120.51,30.315,'edu'],['崇德实验学校',120.55,30.31,'edu'],['湘滨小学',120.18,30.145,'edu'],
-    ['创意城小学',120.20,30.175,'edu'],['湖畔学校',120.205,30.17,'edu'],['科创小学(滨康)',120.24,30.235,'edu'],
-    ['博文小学',120.25,30.24,'edu'],['春晖小学',120.235,30.235,'edu'],['劲松小学',120.26,30.22,'edu'],
-    ['回澜小学',120.27,30.195,'edu'],['育才小学',120.285,30.205,'edu'],['新塘小学',120.32,30.20,'edu'],
-    ['新桐初中',120.325,30.20,'edu'],['戴村镇小',120.17,30.065,'edu'],['富春湾未来小学',119.97,30.12,'edu'],
-    ['5号线江晖路站',120.265,30.235,'trans'],['1号线滨康路站',120.25,30.25,'trans'],['1号线西兴站',120.22,30.245,'trans'],
-    ['1号线滨和路站',120.225,30.235,'trans'],['5号线聚才路站',120.24,30.225,'trans'],['5号线长河站',120.215,30.205,'trans'],
-    ['2号线人民路站',120.265,30.205,'trans'],['2号线潘水站',120.25,30.185,'trans'],
-    ['8号线河庄站',120.515,30.315,'trans'],['7号线新镇路站',120.50,30.325,'trans'],['7/8号线青六中路站',120.55,30.325,'trans'],
-    ['9号线荷禹路站',120.30,30.415,'trans'],['15号线亚太路站(2028)',120.255,30.15,'trans'],
-    ['18号线渔浦站(规划)',120.185,30.15,'trans'],['18号线江南科学城站(规划)',120.185,30.175,'trans'],
-    ['浙二总部(2026投用)',120.245,30.135,'med'],['浙一钱塘院区(已开)',120.55,30.30,'med'],
-    ['浙二滨江院区',120.21,30.21,'med'],['省儿保滨江院区',120.21,30.20,'med'],['武警医院',120.19,30.24,'med'],
-    ['萧山第一人民医院',120.27,30.21,'med'],['萧山中医院',120.27,30.20,'med'],['许贤医院(镇级)',120.22,30.145,'med'],
-    ['市九医院(大江东)',120.53,30.30,'med'],['河庄卫生中心',120.51,30.32,'med'],['浙人医富阳院区',119.97,30.13,'med'],
-    ['龙湖滨康天街(12.18开业)',120.245,30.245,'life'],['龙湖滨江天街',120.21,30.21,'life'],
-    ['滨江宝龙城',120.20,30.19,'life'],['义桥星天地',120.19,30.14,'life'],['潮人汇商厦(临浦)',120.25,30.165,'life'],
-    ['江东天街',120.55,30.32,'life'],['永旺梦乐城(在建)',120.58,30.335,'life'],['大江东宝龙',120.56,30.31,'life'],
-    ['萧山万象汇',120.29,30.20,'life'],['贵创广场(北干)',120.30,30.215,'life'],['临平万达',120.30,30.41,'life']
-  ];
-  var LMC={edu:'#3B82F6',trans:'#8B5CF6',med:'#EF4444',life:'#F59E0B'};
-  var lmG=document.getElementById('lm');
-  LM.forEach(function(l){lmG.appendChild(el('circle',{cx:px(l[1]),cy:py(l[2]),r:'1.2','data-rv':'1.05',fill:LMC[l[3]],opacity:'0.9','data-lv':(l[3]==='med'||l[3]==='life')?1:2}))});
-
-  var C={anchor:'haikang',budget:0,ageMax:0,commMax:0,hosp:0,mall:0,school:0,liq:0};
-var activeCond=null;
-var curR=null,panelOpen=false,curTab='opt';
-
-var panel=document.getElementById('panelBody'),handleTxt=document.getElementById('handleTxt');
-function hasCond(){return C.budget>0||C.ageMax>0||C.commMax>0||C.hosp>0||C.mall>0||C.school>0||C.liq>0}
-var CONDS=[
- ['anchor','🏢','公司'], ['commMax','⏱','通勤≤'], ['budget','💰','预算≤'], ['ageMax','📅','房龄≤'],
- ['hosp','🏥','医院'], ['mall','🏬','商业'], ['school','🎓','学校'], ['liq','📈','流动性']
+// [区域,名称,lon,lat,[s1..s8],tip,pmin,pmax,cross]
+var RAW=[
+["义桥","悦风荷锦庭",120.20,30.13,[5,3,4,4,2,4,5,3],"首选：无硬伤，万科物业在涨",123,131,0],
+["义桥","万科江湾城",120.22,30.12,[4,3,5,4,2,2,5,4],"108-137万+流速，比悦风小10㎡",108,137,0],
+["义桥","东旭府",120.18,30.11,[4,3,5,2,2,1,3,4],"接飞刀：砍到1.1万内才成立",100,108,0],
+["义桥","御景蓝湾",120.16,30.10,[3,3,2,5,2,2,2,4],"流速王靠-19%降价，回迁混居",140,172,0],
+["义桥","绿都金域三江",120.14,30.09,[1,3,5,1,2,2,3,3],"90-95万最低单价但1300天库存癌",90,95,0],
+["临浦","德信临望宸府",120.25,30.16,[5,3,5,2,2,1,4,4],"价格武器，避免商业36min",103,130,0],
+["临浦","临雅苑",120.24,30.15,[4,3,5,3,2,2,3,3],"实价水分3.4%，平庸但诚实",104,136,0],
+["临浦","德信滨望之宸",120.27,30.17,[5,3,3,1,2,1,3,3],"年成交4套，被兄弟盘覆盖",130,155,0],
+["临浦","滨江交投临澜之城",120.29,30.18,[5,3,2,1,2,1,5,3],"贵67%无成交验证，信仰盘",135,178,0],
+["蜀山","江湘云庐",120.26,30.17,[5,4,2,3,4,2,3,3],"房龄0+浙二24min；增值税100%权属混合",142,160,0],
+["新塘","滨旭府",120.32,30.20,[5,3,2,3,3,3,5,5],"满二唯一60%+学校已核，贵20万买确定性",145,155,0],
+["戴村","时光之宸",120.18,30.06,[5,2,5,3,1,1,3,2],"70-95万，配套全空",70,95,0],
+["大江东","潮闻天下",120.55,30.29,[4,2,5,5,4,2,3,1],"流速9套/3月第一，水分81%照成交砍",75,105,1],
+["大江东","大江之星",120.52,30.31,[3,2,5,3,4,4,5,3],"甜点位：281m地铁+满五+105万",105,110,1],
+["大江东","阳光名城",120.50,30.33,[3,2,5,3,4,4,3,2],"75-112万+永旺12min",75,112,1],
+["大江东","江与城",120.56,30.32,[4,2,2,3,4,5,5,5],"学区划片内+龙湖+天街",149,182,1],
+["大江东","花漾里",120.54,30.34,[5,2,2,2,4,4,3,5],"学区划片内，站21min",170,190,1],
+["大江东","钱塘一品",120.51,30.30,[2,2,5,3,4,3,3,2],"332m贴站，85-109万",85,109,1],
+["大江东","湖映里",120.58,30.30,[5,2,2,1,4,3,5,1],"年成交2套零流速信仰盘",163,188,1],
+["大江东","融创城",120.57,30.28,[4,2,2,2,4,5,2,2],"破发-12%未止+出险",165,180,1],
+["大江东","金色和庄",120.49,30.31,[4,2,2,2,4,3,3,3],"实价3.4%贵得干净",130,143,1],
+["滨江","滨康二苑",120.22,30.22,[1,4,2,1,4,5,3,4],"82㎡落地196万，唯一有热度",185,196,0],
+["滨江","长兴苑",120.24,30.20,[1,3,2,1,3,4,2,4],"102㎡无电梯185万落地",165,185,0],
+["滨江","长江小区",120.25,30.24,[1,3,2,1,3,3,2,3],"预算内仅52-56㎡",150,170,0],
+["滨江","滨安小区",120.20,30.24,[1,4,1,1,3,3,1,3],"190万起无货+安置",190,210,0],
+["滨江","铁岭花园",120.18,30.25,[1,2,2,1,2,3,2,3],"54㎡=150万泡沫出清",150,183,0],
+["城厢/北干","回澜南园",120.27,30.20,[1,2,3,3,3,3,2,5],"真回澜学区，18套/年唯一流动性",102,130,0],
+["城厢/北干","柠檬公寓",120.29,30.21,[1,3,2,1,3,5,3,3],"电梯独栋孤品+商圈112m",138,160,0],
+["城厢/北干","金城花园",120.26,30.22,[1,2,2,1,3,2,1,2],"使用权混居+学区证伪，全场最险",115,130,0],
+["白马湖","中兴和园",120.20,30.17,[1,5,2,3,2,2,3,4],"网易16min+租售比3.07%第一",145,170,0],
+["白马湖","冠山小区",120.19,30.16,[2,3,3,2,2,2,2,4],"100-115万成交，混居",100,115,0],
+["闻堰","戈雅公寓",120.18,30.15,[1,5,3,5,3,3,2,3],"109㎡=165万满五唯一，12套/3月，房龄17-19年",165,188,0],
+["临平北","滨纷城",120.30,30.42,[5,1,4,2,3,3,5,3],"资产最健康，通勤74-89min",120,150,1],
+["富阳银湖","沁悦宸轩",119.95,30.12,[5,3,2,1,3,1,1,2],"宋都暴雷+自持22%+无地铁",167,181,0]
 ];
-function cSummary(k){
- if(k==='anchor')return ANCHORS[C.anchor].n;
- if(k==='budget')return C.budget?C.budget+'万':'未设';
- if(k==='ageMax')return C.ageMax?C.ageMax+'年':'未设';
- if(k==='commMax')return C.commMax?C.commMax+'min':'未设';
- var v=C[k];return v===4?'较高':v===3?'一般':'不限';
-}
-var DIM_DEFS=[
- ['anchor','🏢 公司'], ['commMax','⏱ 通勤≤'], ['budget','💰 预算≤'], ['ageMax','📅 房龄≤'],
- ['hosp','🏥 医院'], ['mall','🏬 商业'], ['school','🎓 学校'], ['liq','📈 流动性']
-];
-function valOptions(dim){
- if(dim==='anchor')return Object.keys(ANCHORS).map(function(k){return [k,ANCHORS[k].n]});
- if(dim==='budget')return [['','不限'],[140,'140万'],[150,'150万'],[160,'160万'],[170,'170万'],[180,'180万']];
- if(dim==='ageMax')return [['','不限'],[5,'5年内'],[10,'10年内'],[15,'15年内']];
- if(dim==='commMax')return [['','不限'],[30,'30分钟内'],[40,'40分钟内'],[50,'50分钟内'],[60,'60分钟内']];
- return [['','不限'],[4,'要求较高'],[3,'一般即可']];
-}
-function curDimVal(dim){
- if(dim==='anchor')return C.anchor;
- return C[dim]?String(C[dim]):'';
-}
-function renderCondbar(){
- var ds=document.getElementById('dimSel'),vs=document.getElementById('valSel');
- var dim=ds.value||'anchor';
- if(!ds.options.length){ds.innerHTML=DIM_DEFS.map(function(d){return '<option value="'+d[0]+'">'+d[1]+'</option>'}).join('');dim=ds.value}
- vs.innerHTML=valOptions(dim).map(function(o){return '<option value="'+o[0]+'"'+(String(curDimVal(dim))===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('');
- ds.onchange=function(){renderCondbar()};
- vs.onchange=function(){
-  var v=vs.value,dim2=ds.value;
-  if(dim2==='anchor'){C.anchor=v;drawAnchor(v)}
-  else if(v===''){delete C[dim2]}
-  else{C[dim2]=parseInt(v)||v}
-  renderCondbar();openPanel();renderPanel('calc');
- };
- renderTags();
-}
-function condTagText(){
- var t=[];
- if(C.budget)t.push(['budget','💰≤'+C.budget+'万']);
- if(C.ageMax)t.push(['ageMax','📅≤'+C.ageMax+'年']);
- if(C.commMax)t.push(['commMax','⏱≤'+C.commMax+'min']);
- ['hosp','mall','school','liq'].forEach(function(k){if(C[k])t.push([k,{hosp:'🏥',mall:'🏬',school:'🎓',liq:'📈'}[k]+(C[k]===4?'较高':'一般')])});
- return t;
-}
-function renderTags(){
- var el=document.getElementById('activeTags');if(!el)return;
- var t=condTagText();
- document.getElementById('clearBtn').style.display=t.length?'block':'none';
- el.innerHTML=t.map(function(x){
-  return '<span onclick="window.__ct(\''+x[0]+'\')" style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:13px;font-size:12px;background:#E8EFFC;color:#2B5CB8;font-weight:600">'+x[1]+' <span style="opacity:.7">✕</span></span>';
- }).join('');
-}
-window.__ct=function(k){
- if(k==='budget')delete C.budget;else if(k==='ageMax')delete C.ageMax;else if(k==='commMax')delete C.commMax;else delete C[k];
- renderCondbar();renderPanel(curTab);
-};
-window.__cc=function(){C={anchor:C.anchor,budget:0,ageMax:0,commMax:0,hosp:0,mall:0,school:0,liq:0};renderCondbar();renderPanel(curTab)};
-function passC(it){
- if(C.budget&&(it.price[0]+it.price[1])/2>C.budget)return false;
- if(C.commMax&&commOf(it).best>C.commMax)return false;
- if(C.ageMax&&it.sAge<(C.ageMax===5?5:C.ageMax===10?4:2))return false;
- if(C.hosp&&it.sHosp<C.hosp)return false;
- if(C.mall&&it.sMall<C.mall)return false;
- if(C.school&&it.sSchool<C.school)return false;
- if(C.liq&&it.sLiq<C.liq)return false;
- return true;
-}
-function condRows(){return ALL.filter(passC).sort(function(a,b){return b.total-a.total})}
-function pmt(principal){var r=0.0025,n=360;return Math.round(principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))}
-function calcPanel(){
- var rows=condRows();
- var tags=[];
- if(C.budget)tags.push('预算≤'+C.budget+'万');
- if(C.ageMax)tags.push('房龄≤'+C.ageMax+'年');
- if(C.commMax)tags.push('通勤≤'+C.commMax+'min');
- ['hosp','mall','school','liq'].forEach(function(k){if(C[k])tags.push({hosp:'医院',mall:'商业',school:'学校',liq:'流动性'}[k]+(C[k]===4?'较高':'一般'))});
- var h='<div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0;">'
-  +tags.map(function(t){return '<span style="padding:3px 10px;border-radius:12px;font-size:12px;background:color-mix(in srgb, var(--kimi-chart-1) 15%, transparent);color:var(--kimi-chart-1);">'+t+'</span>'}).join('')
-  +'<span onclick="window.__cc()" style="padding:3px 10px;border-radius:12px;font-size:12px;cursor:pointer;color:var(--kimi-color-danger);border:1px solid var(--kimi-color-danger);">清除全部</span></div>';
- if(C.budget){
-  var T=C.budget,dp30=Math.round(T*0.3),dp15=Math.round(T*0.15),tax=Math.round(T*0.02),m30=pmt(T*0.7),m15=pmt(T*0.85);
-  h+='<div style="display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap;">'
-   +'<div style="flex:1;min-width:100px;background:var(--kimi-color-background-secondary);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-chart-1);">'+dp30+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">首付30%</div></div>'
-   +'<div style="flex:1;min-width:100px;background:var(--kimi-color-background-secondary);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-chart-1);">'+dp15+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">首付15%(最低)</div></div>'
-   +'<div style="flex:1;min-width:100px;background:var(--kimi-color-background-secondary);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-chart-2);">'+tax+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">税费(契税1%+中介1%)</div></div>'
-   +'<div style="flex:1;min-width:100px;background:color-mix(in srgb, var(--kimi-color-positive) 8%, transparent);border-radius:10px;padding:9px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--kimi-color-positive);">'+m30.toLocaleString()+'<span style="font-size:11px;font-weight:400">/月</span></div><div style="font-size:10px;color:var(--kimi-color-text-tertiary)">月供30年3.0%(15%首付则'+m15.toLocaleString()+')</div></div></div>';
- }
- if(!rows.length){return h+'<div style="font-size:13px;color:var(--kimi-color-text-tertiary);padding:14px 0;">没有房子同时满足这些条件——计算结果也是答案：该放松哪个条件</div>'}
- var pmin=Math.min.apply(null,rows.map(function(r){return r.price[0]}));
- var pmax=Math.max.apply(null,rows.map(function(r){return r.price[1]}));
- h+='<div style="font-size:13px;font-weight:600;margin:4px 0;">'+rows.length+'个选项 · 总价带 '+pmin+'–'+pmax+'万 · 到「'+ANCHORS[C.anchor].n+'」通勤见各行</div>';
- rows.forEach(function(it){
-  var cm=commOf(it);
-  h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--kimi-color-border);"><span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
-   +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+it.region+(it.cross?'·过江':'')+'</span></div>'
-   +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it.tip+'</div></div>'
-   +'<div style="text-align:right;font-size:11px;color:var(--kimi-color-text-secondary);white-space:nowrap;">'+it.price[0]+'-'+it.price[1]+'万<br><span style="color:'+(cm.best<=30?'var(--kimi-color-positive)':(cm.best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)'))+'">🚗'+cm.car+"' 🚇"+cm.metro+'\''+(cm.measured?'★':'')+'</span></div></div>'});
- return h;
-}
-function badge(it){
- var cm=commOf(it);
- return '<span style="font-size:11px;color:'+(cm.best<=30?'var(--kimi-color-positive)':(cm.best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)'))+';white-space:nowrap;">🚗'+cm.car+"' 🚇"+cm.metro+'\''+(cm.measured?'★':'')+'</span>';
-}
-function tabsHTML(a){var t=[['opt','选项'],['commute','通勤对比'],['edu','教育'],['trans','交通'],['med','医疗'],['life','生活']];
- return '<div style="display:flex;gap:4px;margin:2px 0 8px;overflow-x:auto;">'
- +t.map(function(x){return '<div onclick="window.__t(\''+x[0]+'\')" style="padding:5px 12px;border-radius:14px;font-size:13px;cursor:pointer;white-space:nowrap;'+(x[0]===a?'background:var(--kimi-chart-1);color:#fff;font-weight:600;':'background:var(--kimi-color-background-secondary);color:var(--kimi-color-text-secondary)')+'">'+x[1]+'</div>'}).join('')+'</div>'}
-function radarSVG(sc){var cx=50,cy=50,R=38;
- var pts=sc.map(function(v,i2){var a=-Math.PI/2+i2*Math.PI/4,r=R*v/5;return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');
- var s='<svg viewBox="0 0 100 100" style="width:110px;flex-shrink:0;">';
- [1,2,3,4,5].forEach(function(g2){var gp=[0,1,2,3,4,5,6,7].map(function(i2){var a=-Math.PI/2+i2*Math.PI/4;return (cx+R*g2/5*Math.cos(a)).toFixed(1)+','+(cy+R*g2/5*Math.sin(a)).toFixed(1)}).join(' ');
-  s+='<polygon points="'+gp+'" fill="none" stroke="var(--kimi-color-border)" stroke-width="0.5"/>'});
- return s+'<polygon points="'+pts+'" fill="color-mix(in srgb, var(--kimi-chart-1) 35%, transparent)" stroke="var(--kimi-chart-1)" stroke-width="1.4"/></svg>'}
-function commutePanel(){
- var a=ANCHORS[C.anchor];var rows=[];
- ALL.forEach(function(it){var cm=commOf(it);rows.push({n:it.n,region:it.region,car:cm.car,metro:cm.metro,measured:cm.measured,total:it.total,cross:cm.cross})});
- rows.sort(function(x,y){return Math.min(x.car,x.metro)-Math.min(y.car,y.metro)});
- var h2='<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:4px;">到「'+a.n+'」· ★=实测</div>';
- rows.forEach(function(r){var best=Math.min(r.car,r.metro);
-  var bc=best<=30?'var(--kimi-color-positive)':(best<=45?'var(--kimi-chart-2)':'var(--kimi-color-danger)');
-  h2+='<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span style="min-width:30px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(r.total)+'">'+r.total.toFixed(2)+'</span>'
-   +'<div style="flex:1;"><div>'+r.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+r.region+'</span></div></div>'
-   +'<span style="font-size:12px;color:'+bc+';">🚗'+r.car+"' 🚇"+r.metro+'\''+(r.measured?'★':'')+(r.cross?' 过江':'')+'</span></div>'});
- return h2}
-function lmList(cat){var nm={edu:'教育',trans:'交通',med:'医疗',life:'生活'};
- var cx=curR.best.lon,cy=curR.best.lat;
- var arr=LM.filter(function(l){return l[3]===cat}).map(function(l){return{n:l[0],d:Math.round(dist(cx,cy,l[1],l[2])*10)/10}}).sort(function(a,b){return a.d-b.d}).slice(0,6);
- var h2='<div style="font-size:13px;font-weight:600;margin:2px 0 4px;">'+nm[cat]+'配套 · 按直线距离</div>';
- arr.forEach(function(x){h2+='<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px;"><span>'+x.n+'</span><span style="color:var(--kimi-color-text-tertiary);">直线'+x.d+'km</span></div>'});
- return h2}
-function optList(){
- var filtered=curR.items.filter(passC);
- var rows=filtered.slice().sort(function(a,b){return b.total-a.total});
- var ct=condTagText();
- var h2='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:16px;font-weight:600;">'+curR.name+'</span><span style="font-size:12px;color:var(--kimi-color-text-tertiary);">'+(curR.cross?'过江板块 · ':'')+rows.length+'个选项'+(curR.items.length>rows.length?'（条件已过滤 '+curR.items.length+'→'+rows.length+'）':'')+'</span></div>'
- +(ct.length?'<div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 2px;">'+ct.map(function(x){return '<span style="padding:2px 9px;border-radius:11px;font-size:11px;background:#E8EFFC;color:#2B5CB8;font-weight:600">'+x[1]+'</span>'}).join('')+'</div>':'');
- rows.forEach(function(it){
-  var cm=commOf(it);
-  h2+='<div style="border-top:1px solid var(--kimi-color-border);"><div onclick="var d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer;">'
-   +'<span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(it.total)+'">'+it.total.toFixed(2)+'</span>'
-   +'<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">'+it[0]+'</div><div style="font-size:12px;color:var(--kimi-color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it[4]+'</div></div>'
-   +badge(it)
-   +'<span onclick="event.stopPropagation();window.__prof(\''+it[0]+'\')" style="font-size:12px;color:var(--kimi-chart-1);cursor:pointer;white-space:nowrap;font-weight:600">底细→</span>'
-   +'<span style="font-size:12px;color:var(--kimi-color-text-quaternary)">▾</span></div>'
-   +'<div style="display:none;padding:2px 2px 10px;"><div style="display:flex;gap:12px;align-items:center;">'+radarSVG(it[3])+'<div style="flex:1;">';
-  it[3].forEach(function(v,i2){h2+='<div style="display:flex;align-items:center;gap:8px;margin:2.5px 0;"><span style="width:44px;font-size:11px;color:var(--kimi-color-text-tertiary);">'+DIMS[i2]+'</span><div style="flex:1;height:8px;background:var(--kimi-color-background-secondary);border-radius:4px;overflow:hidden;"><div style="width:'+(v/5*100)+'%;height:100%;background:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-quaternary)'))+';border-radius:4px;"></div></div><span style="width:12px;font-size:12px;text-align:right;color:'+(v>=4?'var(--kimi-color-positive)':(v<=2?'var(--kimi-color-danger)':'var(--kimi-color-text-secondary)'))+'">'+v+'</span></div>'});
-  h2+='</div></div></div></div>'});
- return h2}
-function renderPanel(a){
- curTab=a;var body;
- if(a==='calc'){body=calcPanel()}
- else if(a==='commute'){body=commutePanel()}
- else if(a!=='opt'){body=lmList(a)}
- else{body=optList()}
- panel.innerHTML=(a==='calc'?'':tabsHTML(a))+body;
-}
-function openPanel(){panelOpen=true;panel.style.display='block';handleTxt.textContent='▾ 收起面板看全图'}
-window.__toggle=function(){panelOpen=!panelOpen;panel.style.display=panelOpen?'block':'none';handleTxt.textContent=panelOpen?'▾ 收起面板看全图':'▴ 展开选项面板'};
-window.__t=function(t){renderPanel(t)};
-
-var PROFILES={
-"悦风荷锦庭":{groups:[
- ["身份档案",[["建成/规模","2021年交付 · 1329户 23栋 · 容积率2.5"],["权属","国有出让 · 纯商品房 · 无回迁混居"],["物业","万科物业 3.2元/㎡ · 业主评价零负面(人车分流/泳池/车位1:1.7)"]]],
- ["价格底牌",[["剪刀差","挂牌1.86万 vs 成交1.35万 · 水分27%"],["砍幅","近6月平均砍幅 8.8% · 最快10天成交"],["代表成交","95.68㎡高→123.8万(10天) · 108.26㎡中→138万 · 四居125.52㎡→180万"],["长挂牌","在售52套全部挂牌1100天+ · 143万那套从220万降下来的"]]],
- ["交易制度",[["税费","满二仅6/52套确认(增值税风险) · 包税房源:无"],["银行","杭州银行义桥支行/萧山湖商村镇银行在周边"],["中介费","待核(杭州常规2-3%)"]]],
- ["配套实测",[["学校","渔浦小学(系统已核) · 初中待核 · 义桥实验学校步行19分"],["商业","义桥星天地步行19分 · 肯德基/麦当劳/星巴克1公里内"],["医疗","许贤医院(镇级)"]]],
- ["风险与待核",[["硬伤","无"],["待核","对口初中 · 满二房源清单 · 中介费"]]]]},
-"万科江湾城":{groups:[
- ["身份档案",[["建成/规模","2017-2019年 · 2062户 14栋 · 容积率2.5"],["权属","商品房为主 · 含少量使用权字段(逐套验) · 别名锦浦江岸公寓"],["物业","万科物业 2.7元"]]],
- ["价格底牌",[["剪刀差","挂牌2.01万 vs 成交1.54万 · 水分30.5%"],["砍幅","13-16% · 案例:155万→108.8万(1170天) · 152万→110万(40天)"],["流速","月2-3套 · 近3月7套(0/4/3)"]]],
- ["配套实测",[["学校","三江小学(与东旭府同校)"],["地铁","18号线渔浦站794米(在建)"],["商业","镇级"]]],
- ["风险与待核",[["硬伤","用途字段含公寓/底商 · 使用权房源待排"],["投诉","停车紧张 · 地面两侧停车 · 地铁未通"]]]]},
-"滨旭府":{groups:[
- ["身份档案",[["建成/规模","2023年建成 · 1546户 18栋 · 容积率2.6"],["权属","70年纯商品房 · 无回迁"],["物业","滨江旭辉(物业费待核)"]]],
- ["价格底牌",[["剪刀差","挂牌2.12万 vs 成交1.60万 · 水分25%"],["砍幅","平均10.5% · 极端:199万→145万(-27%) · 最快2天"],["代表成交","97㎡低→158万(2天) · 96.51㎡高精装→162万 · 98.35㎡中→168万"],["在售","34套三房全部挂牌785-1054天 · 带看0次是常态"]]],
- ["交易制度",[["税费","满二8/10套 · 满二唯一6套 · 税费近零"],["学校","新塘小学/新桐初中(系统已核)"]]],
- ["风险与待核",[["硬伤","无"],["待核","物业费 · 医院/商业口径 · 开盘价(算浮亏)"]]]]},
-"江湘云庐":{groups:[
- ["身份档案",[["建成/规模","2025年交付 · 1256户 18栋 · 容积率2.5"],["权属","⚠️ 三种字段并存(回迁/商品房/拆迁安置房) · 18栋无纯商品房楼栋 · 每套必验产权证"],["物业","绿城(业主点评口径)"]]],
- ["价格底牌",[["剪刀差","挂牌1.95万 vs 成交1.48万 · 水分24%"],["砍幅","平均20.2%(五盘最深) · 最快1天(175→110万)"],["规律","系统官方:挂牌3个月明显调价 · 半年空间显著放大——只砍挂180天+"],["流速","月成交6→3→2退潮中 · 11月新增挂牌26套"]]],
- ["交易制度",[["税费","⚠️ 前20条样本满二0套 · 100%不满二 · 增值税5.3%≈7-9万"],["限售","回迁部分上市限制年限:待核(唯一能杀死交易的雷)"],["学校","系统无对口记录 · 城南初中步行10分≠对口"]]],
- ["配套实测",[["医院","浙二总部步行24分钟(1609米)——宣传「900米」打假"],["地铁","15号线亚太路站619米(宣传200米打假) · 2028年通车"],["商业","桥头陈菜场步行14分 · 大型商业=规划"]]],
- ["风险与待核",[["硬伤","不满二100% · 权属三混合 · 全毛坯"],["待核","限售年限 · 对口学校 · 车位真实配比(602个/1256户=1:0.48)"]]]]},
-"德信临望宸府":{groups:[
- ["身份档案",[["建成/规模","2024年建成 · 687户 13栋"],["权属","纯商品房 · 民水民电"]]],
- ["价格底牌",[["剪刀差","挂牌1.56万 vs 成交1.38万(11月)"],["走势","近6月:6月1.33→8月砸到1.08→11月回1.38万"],["近一年成交","三居6套103-130万 · 四居1套150万"]]],
- ["配套实测",[["学校","东藩小学+临浦镇初级中学"],["商业","潮人汇商厦步行36分"],["倒挂验证","近6月成交均值1.25万 vs 临浦二手1.28万——无倒挂"]]],
- ["风险与待核",[["硬伤","商业远 · 流速年7套"],["机会","全场次新最低成交带103-130万"]]]]},
-"东旭府":{groups:[
- ["身份档案",[["建成/规模","2019-2020年 · 1555户 13栋 · 容积率2.5"],["权属","商品房(物业归属口径冲突:碧桂园vs万科点评)"],["车位","1800个地下 · 配比1:1.3"]]],
- ["价格底牌",[["剪刀差","挂牌1.77万 vs 成交1.21万 · 水分31%(全场最大)"],["走势","⚠️ 连跌4月:6月1.54→11月1.21万(累计-21%)"],["流速","3→1→1萎缩 · 8月零成交"]]],
- ["配套实测",[["学校","三江小学"],["商业","购物中心步行41分"],["租金","83-89㎡约2200-2400/月(租售比2.21%全场最低)"]]],
- ["风险与待核",[["硬伤","连跌未止 · 商业41分 · 物业归属不明"],["投诉","外部停车少 · 无幼儿园 · 双门早晚高峰堵"],["用法","只有砍到1.1万内才成立(接飞刀位)"]]]]},
-"时光之宸":{groups:[
- ["身份档案",[["建成/规模","2021-2022年 · 1652户 23栋 · 德信开发"],["权属","70年纯商品房"]]],
- ["价格底牌",[["剪刀差","挂牌1.32万 vs 成交0.91万(11月)"],["极端成交","91.42㎡低楼层→70.4万(0.77万/㎡)"],["周期","中位145天(561天是个例)"],["11月","放量8套+价格新低——出逃形态"]]],
- ["配套实测",[["学校","戴村镇小/镇中"],["商业","「滨南新城银泰」=规划"],["租金","约24.7元/㎡/月 · 租售比3.02%"]]],
- ["风险与待核",[["硬伤","医院/商业全空 · 板块无产业"],["用法","100万内无压力的唯一解 · 或等再深砍"]]]]},
-"滨康二苑":{groups:[
- ["身份档案",[["建成/规模","2005年 · 1315户 38栋 · 容积率2.1"],["权属","70年商品房 · 无回迁标注"],["物业","2023年底更换 · 新物业待核"]]],
- ["价格底牌",[["剪刀差","挂牌2.64万 vs 成交2.40万(仅10%)"],["成交","近5个月零成交 · 近6月仅2套(7月)"],["198万那套","23号楼电梯中阳 · 228→198万(285天) · 全小区唯一带看(3次) · 谈价空间7万"]]],
- ["配套实测",[["学校","科创小学(系统已核)"],["商业","龙湖滨康天街12.18开业(区域级)"],["地铁","5号线江晖路站实测743米(挂牌页389米打假)"]]],
- ["风险与待核",[["硬伤","21年房龄 · 零流动性"],["用法","198万砍到185+翻新11万≈196万落地——非滨江不可才看"]]]]},
-"戈雅公寓":{groups:[
- ["身份档案",[["建成/规模","贝壳主数据2007-2009年 · 49栋3195户 · 容积率1.7低密"],["权属","70年住宅(备案名大江之星式命名坑:仅备案名带公寓)"],["物业","中奥1.9元(点评出现彩虹物业口径冲突)"]]],
- ["价格底牌",[["剪刀差","挂牌2.20万 vs 成交1.54万 · 水分30%"],["流速","近3月12套(4/3/5) · 带看755次/月环比+35%——全场最活跃"],["代表成交","89.76㎡精装→145万(-23%) · 109.68㎡挂牌33天165万(带看王)"]]],
- ["配套实测",[["学校","湘滨小学"],["地铁","4号线三期黄山村站343米(在建)"],["休闲","江边步行5分"]]],
- ["风险与待核",[["硬伤","房龄17-19年(踩你放弃线) · 2012后楼栋预算内0套"],["待核","物业归属 · 电梯更换资金"]]]]}
-};
-
-window.__prof=function(name){
- var o=ALL.find(function(x){return x.n===name});
- var d=document.getElementById('profile');
- var p=PROFILES[name];
- var h='<div style="max-width:640px;margin:0 auto;padding:12px 14px 40px;font-family:var(--kimi-font-sans)">'
-  +'<div onclick="document.getElementById(\'profile\').style.display=\'none\'" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--kimi-chart-1);cursor:pointer;padding:6px 0;font-weight:600">← 返回地图</div>'
-  +'<div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 2px;"><span style="font-size:21px;font-weight:700">'+name+'</span>'
-  +'<span style="font-size:15px;font-weight:700;color:'+col(o.total)+'">'+o.total.toFixed(2)+'</span></div>'
-  +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:10px;">'+o.region+' · 成交带 '+o.price[0]+'-'+o.price[1]+'万 · '+o.tip+'</div>'
-  +'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">'
-  +[['🚗'+commOf(o).car+'\'',commOf(o).best<=30?'var(--kimi-color-positive)':'var(--kimi-color-text-secondary)'],['总价'+Math.round((o.price[0]+o.price[1])/2)+'万','var(--kimi-chart-1)'],['房龄分'+o.sAge+'/5','var(--kimi-color-text-secondary)'],['流动性'+o.sLiq+'/5','var(--kimi-color-text-secondary)']].map(function(t){return '<span style="padding:3px 10px;border-radius:12px;font-size:12px;background:var(--kimi-color-background-secondary);color:'+t[1]+';font-weight:600">'+t[0]+'</span>'}).join('')+'</div>';
- if(p){
-  p.groups.forEach(function(g){
-   h+='<div style="font-size:14px;font-weight:700;margin:14px 0 6px;padding-left:8px;border-left:3px solid var(--kimi-chart-1)">'+g[0]+'</div>';
-   g[1].forEach(function(qa){
-    h+='<div style="padding:7px 2px;border-top:1px solid var(--kimi-color-border);">'
-     +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:1px">'+qa[0]+'</div>'
-     +'<div style="font-size:13px;line-height:1.55">'+qa[1]+'</div></div>';
-   });
-  });
- }else{
-  h+='<div style="font-size:13px;color:var(--kimi-color-text-tertiary);padding:12px 0;">该小区问答档案在 Excel 全量档案中（35 sheet），网页版先落 8 个重点小区；此小区基础数据见上方卡片，展开雷达图见列表页。</div>';
- }
- d.innerHTML=h+'</div>';d.style.display='block';d.scrollTop=0;
-};
-
-
-var QUESTIONS=[
- ["建成年代/分期",1],["总户数/楼栋数/容积率",1],["物业/物业费",1],["土地性质/房屋用途",1],["权属(商品/安置/混合)",1],
- ["在售套数",2],["近3月成交套数",2],["挂牌均价/成交均价",2],["主力户型挂牌明细",2],["挂牌时长分布",2],
- ["近6月成交逐条",2],["挂牌-成交剪刀差",2],["满二/满五/包税",3],["长挂牌降价史",3],["同户型租金/租售比",2],
- ["业主结构",2],["平均砍幅",2],["楼层价差",4],["楼栋位置(挡光/楼王)",4],["业主投诉/维修史",5],
- ["银行按揭/首付",3],["限售/上市限制",3],["中介费",3],["对口学校/初中",5],["凶宅/查封记录",5]
-];
-var QGROUPS=["身份档案","价格底牌","交易制度","楼栋实况","风险与配套"];
-var ENTRY={name:'',region:'义桥',lon:120.20,lat:30.13,pmin:100,pmax:130,s:[3,3,3,3,3,3,3,3],qa:{}};
-function loadCustom(){try{var s=localStorage.getItem('hz_house_custom_v1');return s?JSON.parse(s):[]}catch(e){return[]}}
-function saveCustom(list){localStorage.setItem('hz_house_custom_v1',JSON.stringify(list))}
-// 启动时合并自定义数据
-(function(){var custom=loadCustom();custom.forEach(function(o){ALL.push(o)})})();
-if(loadCustom().length){regions.length=0;ALL.forEach(function(o){var r=regions.find(function(x){return x.name===o.region});if(!r){r={name:o.region,items:[],cross:false};regions.push(r)}r.items.push(o);o.total=o.total||Math.round(o.s.reduce(function(a,v,i){return a+v*[.25,.20,.20,.10,.08,.06,.06,.05][i]},0)*100)/100;r.cross=!!o.cross});regions.forEach(function(r){r.best=r.items.reduce(function(a,b){return a.total>b.total?a:b})})}
-
-window.__entry=function(){
- var d=document.getElementById('entry');
- var h='<div style="max-width:640px;margin:0 auto;padding:12px 14px 60px;font-family:var(--kimi-font-sans)">'
-  +'<div onclick="document.getElementById(\'entry\').style.display=\'none\'" style="font-size:13px;color:var(--kimi-chart-1);cursor:pointer;font-weight:600;padding:6px 0">← 返回地图</div>'
-  +'<div style="font-size:19px;font-weight:700;margin:4px 0 2px">录入新小区</div>'
-  +'<div style="font-size:12px;color:var(--kimi-color-text-tertiary);margin-bottom:12px">25 问标准问卷 · 把贝壳 AI 的回答逐题贴入 · 提交后视图即时刷新并存本地</div>'
-  +'<div style="background:var(--kimi-color-background-secondary);border-radius:12px;padding:12px;margin-bottom:12px;">'
-  +'<div style="font-size:13px;font-weight:700;margin-bottom:8px">基本信息</div>'
-  +'<input id="eName" placeholder="小区名称（必填）" value="'+ENTRY.name+'" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:14px;margin-bottom:8px;box-sizing:border-box">'
-  +'<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><select id="eRegion" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px;background:var(--kimi-color-background)">'
-  +regions.map(function(r){return '<option'+(ENTRY.region===r.name?' selected':'')+'>'+r.name+'</option>'}).join('')+'</select>'
-  +'<label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--kimi-color-text-secondary)"><input type="checkbox" id="eCross"'+(ENTRY.cross?' checked':'')+'>过江</label></div>'
-  +'<div style="display:flex;gap:6px;margin-bottom:8px"><input id="eLon" type="number" step="0.001" value="'+ENTRY.lon+'" placeholder="经度" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"><input id="eLat" type="number" step="0.001" value="'+ENTRY.lat+'" placeholder="纬度" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"></div>'
-  +'<div onclick="window.__pickLoc()" id="pickBtn" style="padding:8px 12px;border-radius:9px;background:var(--kimi-color-background);border:1px solid var(--kimi-chart-1);color:var(--kimi-chart-1);font-size:13px;cursor:pointer;text-align:center;font-weight:600">📍 从地图点选位置（可选）</div>'
-  +'<div style="display:flex;gap:6px;margin-top:8px"><input id="ePmin" type="number" value="'+ENTRY.pmin+'" placeholder="成交下限(万)" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"><input id="ePmax" type="number" value="'+ENTRY.pmax+'" placeholder="成交上限(万)" style="flex:1;padding:8px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px"></div></div>'
-  +'<div style="background:var(--kimi-color-background-secondary);border-radius:12px;padding:12px;margin-bottom:12px;"><div style="font-size:13px;font-weight:700;margin-bottom:8px">八维评分（1-5）</div><div style="display:flex;gap:5px;flex-wrap:wrap">'
-  +DIMS.map(function(dm,i){return '<div style="flex:1;min-width:70px;text-align:center"><div style="font-size:11px;color:var(--kimi-color-text-tertiary);margin-bottom:3px">'+dm+'</div><select id="eS'+i+'" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--kimi-color-border);font-size:13px;background:var(--kimi-color-background)">'+[1,2,3,4,5].map(function(v){return '<option'+(ENTRY.s[i]===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></div>'}).join('')+'</div></div>'
-  +'<div style="font-size:13px;font-weight:700;margin:4px 0 8px">25 问问卷 <span style="font-weight:400;color:var(--kimi-color-text-tertiary);font-size:12px">（AI 回答原文贴入，可只填知道的题）</span></div>';
- var lastG=0;
- QUESTIONS.forEach(function(q,i){
-  if(q[1]!==lastG){lastG=q[1];h+='<div style="font-size:12px;font-weight:700;color:var(--kimi-chart-1);margin:10px 0 4px;padding-left:7px;border-left:3px solid var(--kimi-chart-1)">'+QGROUPS[q[1]-1]+'</div>'}
-  h+='<div style="margin-bottom:4px"><div style="font-size:12px;color:var(--kimi-color-text-secondary);margin-bottom:2px">Q'+(i+1)+'. '+q[0]+'</div>'
-   +'<textarea id="eQ'+i+'" rows="2" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--kimi-color-border);font-size:13px;box-sizing:border-box;font-family:var(--kimi-font-sans);resize:vertical">'+((ENTRY.qa[i]||''))+'</textarea></div>';
- });
- h+='<div onclick="window.__submitEntry()" style="position:sticky;bottom:10px;margin-top:14px;padding:13px;border-radius:12px;background:var(--kimi-chart-1);color:#fff;font-size:15px;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(74,127,225,.4)">✓ 提交并刷新视图</div>'
-  +'<div id="customList" style="margin-top:14px"></div></div>';
- d.innerHTML=h;d.style.display='block';d.scrollTop=0;renderCustomList();
-};
-function renderCustomList(){
- var el=document.getElementById('customList');if(!el)return;
- var list=loadCustom();
- el.innerHTML='<div style="font-size:13px;font-weight:700;margin-bottom:6px">本地已录 '+list.length+' 个小区</div>'
-  +list.map(function(o,i){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--kimi-color-border);font-size:13px"><span style="flex:1">'+o.n+' <span style="font-size:11px;color:var(--kimi-color-text-quaternary)">'+o.region+'</span></span><span onclick="window.__delCustom('+i+')" style="color:var(--kimi-color-danger);font-size:12px;cursor:pointer">删除</span></div>'}).join('')
-  +(list.length?'<div onclick="window.__exportCustom()" style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--kimi-color-positive);color:var(--kimi-color-positive);font-size:13px;text-align:center;cursor:pointer;font-weight:600">⬇️ 导出 JSON（发给我合并发布，全网上线）</div>':'');
-}
-window.__delCustom=function(i){var l=loadCustom();l.splice(i,1);saveCustom(l);location.reload()};
-window.__exportCustom=function(){
- var blob=new Blob([JSON.stringify(loadCustom(),null,1)],{type:'application/json'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='杭州购房-新增小区.json';a.click();
-};
-window.__pickLoc=function(){
- document.getElementById('entry').style.display='none';
- window.__picking=true;
- var note=document.createElement('div');note.id='pickNote';
- note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--kimi-color-text-primary);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:70;font-family:var(--kimi-font-sans)';
- note.textContent='👆 点击地图设置小区位置（再点一次"录入"返回表单）';
- document.body.appendChild(note);
- svg.addEventListener('pointerdown',window.__pickHandler=function(e){
-  if(!window.__picking)return;
-  var p=svgPt(e);
-  ENTRY.lon=Math.round((119.90+p.x/100*0.80)*1000)/1000;
-  ENTRY.lat=Math.round((30.50-p.y/100*0.48)*1000)/1000;
-  window.__picking=false;document.getElementById('pickNote').remove();
-  svg.removeEventListener('pointerdown',window.__pickHandler);
-  window.__entry();
- },{once:false});
-};
-window.__submitEntry=function(){
- var name=document.getElementById('eName').value.trim();
- if(!name){document.getElementById('eName').style.borderColor='var(--kimi-color-danger)';document.getElementById('eName').focus();return}
- var s=[];for(var i=0;i<8;i++)s.push(parseInt(document.getElementById('eS'+i).value));
- var qa={};for(var j=0;j<25;j++){var v=document.getElementById('eQ'+j).value.trim();if(v)qa[j]=v}
- var total=Math.round(s.reduce(function(a,v,i){return a+v*[.25,.20,.20,.10,.08,.06,.06,.05][i]},0)*100)/100;
- var o={id:'c'+Date.now(),n:name,region:document.getElementById('eRegion').value,cross:document.getElementById('eCross').checked?1:0,
-  lon:parseFloat(document.getElementById('eLon').value)||ENTRY.lon,lat:parseFloat(document.getElementById('eLat').value)||ENTRY.lat,
-  s:s,total:total,tip:'自定义录入 · 分数'+total.toFixed(2),
-  price:[parseInt(document.getElementById('ePmin').value)||100,parseInt(document.getElementById('ePmax').value)||130],
-  measured:null,qa:qa};
- var list=loadCustom();list.push(o);saveCustom(list);
+var ALL=RAW.map(function(r,i){
+ var s=r[4];
+ var total=Math.round(s.reduce(function(a,v,j){return a+v*W[j]},0)*100)/100;
+ return {id:i+1,n:r[1],region:r[0],cross:r[8],lon:r[2],lat:r[3],s:s,total:total,tip:r[5],price:[r[6],r[7]]};
+});
+var regions=[];
+ALL.forEach(function(o){
  var r=regions.find(function(x){return x.name===o.region});
  if(!r){r={name:o.region,items:[],cross:!!o.cross};regions.push(r)}
- r.items.push(o);r.cross=!!o.cross;r.best=r.items.reduce(function(a,b){return a.total>b.total?a:b});
- ALL.push(o);
- document.getElementById('entry').style.display='none';
- renderCondbar();renderPanel('opt');
- alert('已录入：'+name+'\n本地已保存 · 点"录入"底部可导出 JSON 发给我合并发布');
- ENTRY={name:'',region:o.region,lon:o.lon,lat:o.lat,pmin:100,pmax:130,s:[3,3,3,3,3,3,3,3],qa:{}};
+ r.items.push(o);r.cross=!!o.cross;
+});
+regions.forEach(function(r){r.best=r.items.reduce(function(a,b){return a.total>b.total?a:b})});
+function haversine(a,b,c,d){var dy=(b-d)*111,dx=(a-c)*96;return Math.sqrt(dx*dx+dy*dy)}
+function commOf(o){
+ var a=ANCHORS[C.anchor];var d=haversine(o.lon,o.lat,a.lon,a.lat);
+ var cross=(o.lat-RIVER_LAT)*(a.lat-RIVER_LAT)<0;
+ var m=MEASURED[o.n+"|"+C.anchor];
+ var car=m&&m.car?m.car:Math.round(d*1.35/24*60+8+(cross?12:0));
+ var metro=m&&m.metro?m.metro:Math.round(d*1.45/32*60+14+(cross?18:0));
+ return {car:car,metro:metro,best:Math.min(car,metro),measured:!!m,cross:cross};
+}
+var col=function(t){return t>=3.5?"var(--pos)":(t<3.0?"var(--neg)":"var(--t3)")};
+function pmt(P){var r=0.0025,n=360;return Math.round(P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))}
+
+// ===== 条件状态与复合选择器 =====
+var C={anchor:"haikang",budget:0,ageMax:0,commMax:0,hosp:0,mall:0,school:0,liq:0};
+var curRegion="义桥",curTab="opt",panelOpen=false,expanded=null;
+var DIM_DEFS=[["anchor","🏢 公司"],["commMax","⏱ 通勤≤"],["budget","💰 预算≤"],["ageMax","📅 房龄≤"],["hosp","🏥 医院"],["mall","🏬 商业"],["school","🎓 学校"],["liq","📈 流动性"]];
+function hasCond(){return C.budget>0||C.ageMax>0||C.commMax>0||C.hosp>0||C.mall>0||C.school>0||C.liq>0}
+function valOptions(dim){
+ if(dim==="anchor")return Object.keys(ANCHORS).map(function(k){return [k,ANCHORS[k].n]});
+ if(dim==="budget")return [["","不限"],["140","140万"],["150","150万"],["160","160万"],["170","170万"],["180","180万"]];
+ if(dim==="ageMax")return [["","不限"],["5","5年内"],["10","10年内"],["15","15年内"]];
+ if(dim==="commMax")return [["","不限"],["30","30分钟内"],["40","40分钟内"],["50","50分钟内"],["60","60分钟内"]];
+ return [["","不限"],["4","要求较高"],["3","一般即可"]];
+}
+function curDimVal(dim){if(dim==="anchor")return C.anchor;return C[dim]?String(C[dim]):""}
+function condTagText(){
+ var t=[];
+ if(C.budget)t.push(["budget","💰≤"+C.budget+"万"]);
+ if(C.ageMax)t.push(["ageMax","📅≤"+C.ageMax+"年"]);
+ if(C.commMax)t.push(["commMax","⏱≤"+C.commMax+"min"]);
+ ["hosp","mall","school","liq"].forEach(function(k){if(C[k])t.push([k,{hosp:"🏥",mall:"🏬",school:"🎓",liq:"📈"}[k]+(C[k]===4?"较高":"一般")])});
+ return t;
+}
+function renderCondbar(){
+ var ds=document.getElementById("dimSel"),vs=document.getElementById("valSel");
+ var dim=ds.value||"anchor";
+ if(!ds.options.length){ds.innerHTML=DIM_DEFS.map(function(d){return '<option value="'+d[0]+'">'+d[1]+"</option>"}).join("");dim=ds.value}
+ vs.innerHTML=valOptions(dim).map(function(o){return '<option value="'+o[0]+'"'+(String(curDimVal(dim))===String(o[0])?" selected":"")+">"+o[1]+"</option>"}).join("");
+ renderTags();
+}
+function renderTags(){
+ var el=document.getElementById("activeTags");
+ var t=condTagText();
+ document.getElementById("clearBtn").style.display=t.length?"block":"none";
+ el.innerHTML=t.map(function(x){return '<span onclick="window.__ct(\''+x[0]+'\')" style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:13px;font-size:12px;background:#E8EFFC;color:#2B5CB8;font-weight:600;cursor:pointer">'+x[1]+' <span style="opacity:.7">✕</span></span>'}).join("");
+}
+function passC(o){
+ if(C.budget&&(o.price[0]+o.price[1])/2>C.budget)return false;
+ if(C.commMax&&commOf(o).best>C.commMax)return false;
+ if(C.ageMax&&o.s[0]<(C.ageMax===5?5:C.ageMax===10?4:2))return false;
+ if(C.hosp&&o.s[4]<C.hosp)return false;
+ if(C.mall&&o.s[5]<C.mall)return false;
+ if(C.school&&o.s[7]<C.school)return false;
+ if(C.liq&&o.s[3]<C.liq)return false;
+ return true;
+}
+var condRows=function(){return ALL.filter(passC).sort(function(a,b){return b.total-a.total})};
+window.__ct=function(k){if(k==="budget")delete C.budget;else if(k==="ageMax")delete C.ageMax;else if(k==="commMax")delete C.commMax;else delete C[k];renderCondbar();renderPanel(curTab)};
+window.__cc=function(){C={anchor:C.anchor,budget:0,ageMax:0,commMax:0,hosp:0,mall:0,school:0,liq:0};renderCondbar();renderPanel("opt")};
+function bindConds(){
+ var ds=document.getElementById("dimSel"),vs=document.getElementById("valSel");
+ ds.addEventListener("change",renderCondbar);
+ vs.addEventListener("change",function(){
+  var v=vs.value,dim=ds.value;
+  if(dim==="anchor"){C.anchor=v;refreshAnchor()}
+  else if(v===""){delete C[dim]}
+  else{C[dim]=parseInt(v)||v}
+  renderCondbar();openPanel();renderPanel("calc");
+ });
+ document.getElementById("clearBtn").addEventListener("click",window.__cc);
+}
+
+// ===== 面板 =====
+function radarSVG(sc){
+ var cx=50,cy=50,R=38;
+ var pts=sc.map(function(v,i){var a=-Math.PI/2+i*Math.PI/4,r=R*v/5;return (cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1)}).join(" ");
+ var h='<svg viewBox="0 0 100 100" style="width:110px;flex-shrink:0">';
+ [1,2,3,4,5].forEach(function(g){var gp=[0,1,2,3,4,5,6,7].map(function(i){var a=-Math.PI/2+i*Math.PI/4;return (cx+R*g/5*Math.cos(a)).toFixed(1)+","+(cy+R*g/5*Math.sin(a)).toFixed(1)}).join(" ");h+='<polygon points="'+gp+'" fill="none" stroke="var(--bd)" stroke-width="0.5"/>'});
+ return h+'<polygon points="'+pts+'" fill="rgba(74,127,225,.35)" stroke="#4A7FE1" stroke-width="1.4"/></svg>';
+}
+function badge(o){var cm=commOf(o);return '<span style="font-size:11px;color:'+(cm.best<=30?"var(--pos)":cm.best<=45?"#E8A23D":"var(--neg)")+';white-space:nowrap">🚗'+cm.car+"' 🚇"+cm.metro+"'"+(cm.measured?"★":"")+"</span>"}
+function optList(){
+ var r=regions.find(function(x){return x.name===curRegion})||regions[0];
+ var filtered=r.items.filter(passC);
+ var rows=filtered.slice().sort(function(a,b){return b.total-a.total});
+ var ct=condTagText();
+ var h='<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:16px;font-weight:600">'+r.name+'</span><span style="font-size:12px;color:var(--t3)">'+(r.cross?"过江板块 · ":"")+rows.length+"个选项"+(r.items.length>rows.length?"（条件过滤 "+r.items.length+"→"+rows.length+"）":"")+"</span></div>"
+  +(ct.length?'<div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 2px">'+ct.map(function(x){return '<span style="padding:2px 9px;border-radius:11px;font-size:11px;background:#E8EFFC;color:#2B5CB8;font-weight:600">'+x[1]+"</span>"}).join("")+"</div>":"");
+ rows.forEach(function(o){
+  h+='<div style="border-top:1px solid var(--bd)"><div data-oid="'+o.id+'" class="optRow" style="display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer">'
+   +'<span style="min-width:36px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:'+col(o.total)+'">'+o.total.toFixed(2)+"</span>"
+   +'<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">'+o.n+'</div><div style="font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+o.tip+"</div></div>"
+   +badge(o)
+   +'<span style="font-size:12px;color:var(--t4)">▾</span></div>'
+   +'<div class="optDetail" style="display:none;padding:2px 2px 10px"><div style="display:flex;gap:12px;align-items:center">'+radarSVG(o.s)+"<div style=flex:1>";
+  o.s.forEach(function(v,i){h+='<div style="display:flex;align-items:center;gap:8px;margin:2.5px 0"><span style="width:44px;font-size:11px;color:var(--t3)">'+DIMS[i]+'</span><div style="flex:1;height:8px;background:var(--bg2);border-radius:4px;overflow:hidden"><div style="width:'+(v/5*100)+"%;height:100%;border-radius:4px;background:"+(v>=4?"var(--pos)":v<=2?"var(--neg)":"var(--t4)")+'"></div></div><span style="width:12px;font-size:12px;text-align:right;color:'+col(v)+'">'+v+"</span></div>"});
+  h+='</div></div><div style="margin-top:8px;font-size:12px;color:var(--t3)">'+o.price[0]+"-"+o.price[1]+'万 · 点"底细"看完整档案</div></div></div>';
+ });
+ return h;
+}
+function calcPanel(){
+ var rows=condRows();var tags=condTagText();
+ var h='<div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">'+tags.map(function(t){return '<span style="padding:3px 10px;border-radius:12px;font-size:12px;background:#E8EFFC;color:#2B5CB8;font-weight:600">'+t[1]+"</span>"}).join("")+"</div>";
+ if(C.budget){
+  var T=C.budget;
+  h+='<div style="display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap">'
+   +'<div style="flex:1;min-width:100px;background:var(--bg2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:16px;font-weight:700;color:#2B5CB8">'+Math.round(T*0.3)+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--t3)">首付30%</div></div>'
+   +'<div style="flex:1;min-width:100px;background:var(--bg2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:16px;font-weight:700;color:#2B5CB8">'+Math.round(T*0.15)+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--t3)">首付15%(最低)</div></div>'
+   +'<div style="flex:1;min-width:100px;background:var(--bg2);border-radius:10px;padding:9px;text-align:center"><div style="font-size:16px;font-weight:700;color:#E8A23D">'+Math.round(T*0.02)+'<span style="font-size:11px;font-weight:400">万</span></div><div style="font-size:10px;color:var(--t3)">税费(契税+中介)</div></div>'
+   +'<div style="flex:1;min-width:100px;background:rgba(59,162,114,.08);border-radius:10px;padding:9px;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--pos)">'+pmt(T*0.7).toLocaleString()+'<span style="font-size:11px;font-weight:400">/月</span></div><div style="font-size:10px;color:var(--t3)">月供30年3.0%</div></div></div>';
+ }
+ if(!rows.length)return h+'<div style="font-size:13px;color:var(--t3);padding:14px 0">没有房子同时满足这些条件——该放松哪个条件</div>';
+ var pmin=Math.min.apply(null,rows.map(function(r){return r.price[0]}));
+ var pmax=Math.max.apply(null,rows.map(function(r){return r.price[1]}));
+ h+='<div style="font-size:13px;font-weight:600;margin:4px 0">'+rows.length+"个选项 · 总价带 "+pmin+"–"+pmax+"万</div>";
+ rows.forEach(function(o){
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--bd)"><span style="min-width:36px;font-size:15px;font-weight:600;color:'+col(o.total)+'">'+o.total.toFixed(2)+'</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">'+o.n+' <span style="font-size:11px;color:var(--t4)">'+o.region+(o.cross?'·过江':'')+'</span></div><div style="font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+o.tip+'</div></div><div style="text-align:right;font-size:11px;color:var(--t2);white-space:nowrap">'+o.price[0]+'-'+o.price[1]+"万<br>"+badge(o)+'</div></div>';
+ });
+ return h;
+}
+function commutePanel(){
+ var rows=ALL.map(function(o){return {o:o,cm:commOf(o)}}).sort(function(a,b){return a.cm.best-b.cm.best});
+ var h='<div style="font-size:12px;color:var(--t3);margin-bottom:4px">到「'+ANCHORS[C.anchor].n+'」· ★=实测</div>';
+ rows.forEach(function(r){
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--bd);font-size:13px"><span style="min-width:30px;font-size:14px;font-weight:600;color:'+col(r.o.total)+'">'+r.o.total.toFixed(2)+'</span><div style="flex:1">'+r.o.n+' <span style="font-size:11px;color:var(--t4)">'+r.o.region+'</span></div><span style="font-size:12px;color:'+(r.cm.best<=30?'var(--pos)':r.cm.best<=45?'#E8A23D':'var(--neg)')+'">🚗'+r.cm.car+"' 🚇"+r.cm.metro+"'"+(r.cm.measured?'★':'')+(r.cm.cross?' 过江':'')+'</span></div>';
+ });
+ return h;
+}
+var LM=[
+["渔浦小学",120.185,30.135,"edu"],["义桥实验学校",120.19,30.14,"edu"],["三江小学",120.195,30.125,"edu"],["东藩小学",120.26,30.16,"edu"],["临浦镇中",120.27,30.165,"edu"],["启成实验学校",120.55,30.315,"edu"],["钱江小学",120.51,30.315,"edu"],["湘滨小学",120.18,30.145,"edu"],["创意城小学",120.20,30.175,"edu"],["科创小学(滨康)",120.24,30.235,"edu"],["博文小学",120.25,30.24,"edu"],["春晖小学",120.235,30.235,"edu"],["回澜小学",120.27,30.195,"edu"],["新塘小学",120.32,30.20,"edu"],
+["5号线江晖路站",120.265,30.235,"trans"],["1号线滨康路站",120.25,30.25,"trans"],["1号线西兴站",120.22,30.245,"trans"],["8号线河庄站",120.515,30.315,"trans"],["7号线新镇路站",120.50,30.325,"trans"],["9号线荷禹路站",120.30,30.415,"trans"],
+["浙二总部(2026投用)",120.245,30.135,"med"],["浙一钱塘院区",120.55,30.30,"med"],["浙二滨江院区",120.21,30.21,"med"],["武警医院",120.19,30.24,"med"],["萧山第一人民医院",120.27,30.21,"med"],["许贤医院",120.22,30.145,"med"],
+["龙湖滨康天街",120.245,30.245,"life"],["龙湖滨江天街",120.21,30.21,"life"],["滨江宝龙城",120.20,30.19,"life"],["义桥星天地",120.19,30.14,"life"],["江东天街",120.55,30.32,"life"],["永旺梦乐城",120.58,30.335,"life"],["萧山万象汇",120.29,30.20,"life"]
+];
+function lmList(cat){
+ var nm={edu:"教育",trans:"交通",med:"医疗",life:"生活"}[cat];
+ var r=regions.find(function(x){return x.name===curRegion})||regions[0];
+ var cx=r.best.lon,cy=r.best.lat;
+ var arr=LM.filter(function(l){return l[3]===cat}).map(function(l){return{n:l[0],d:Math.round(haversine(cx,cy,l[1],l[2])*10)/10}}).sort(function(a,b){return a.d-b.d}).slice(0,6);
+ var h='<div style="font-size:13px;font-weight:600;margin:2px 0 4px">'+nm+'配套 · 按直线距离</div>';
+ arr.forEach(function(x){h+='<div style="display:flex;justify-content:space-between;padding:6px 2px;border-top:1px solid var(--bd);font-size:13px"><span>'+x.n+'</span><span style="color:var(--t3)">直线'+x.d+"km</span></div>"});
+ return h;
+}
+function tabsHTML(a){
+ var t=[["opt","选项"],["commute","通勤对比"],["edu","教育"],["trans","交通"],["med","医疗"],["life","生活"]];
+ return '<div style="display:flex;gap:4px;margin:2px 0 8px;overflow-x:auto">'+t.map(function(x){return '<div data-tab="'+x[0]+'" style="padding:5px 12px;border-radius:14px;font-size:13px;cursor:pointer;white-space:nowrap;background:'+(x[0]===a?"#4A7FE1":"var(--bg2)")+";color:"+(x[0]===a?"#fff":"var(--t2)")+";font-weight:"+(x[0]===a?600:400)+'">'+x[1]+"</div>"}).join("")+"</div>";
+}
+function renderPanel(a){
+ curTab=a;
+ var body=a==="calc"?calcPanel():a==="commute"?commutePanel():a!=="opt"?lmList(a):optList();
+ var panel=document.getElementById("panelBody");
+ panel.innerHTML=(a==="calc"?"":tabsHTML(a))+body;
+ Array.prototype.forEach.call(panel.querySelectorAll("[data-tab]"),function(el){
+  el.addEventListener("click",function(){renderPanel(el.getAttribute("data-tab"))});
+ });
+ Array.prototype.forEach.call(panel.querySelectorAll(".optRow"),function(row){
+  row.addEventListener("click",function(){row.nextElementSibling.style.display=row.nextElementSibling.style.display==="none"?"block":"none"});
+ });
+}
+function openPanel(){panelOpen=true;document.getElementById("panelBody").style.display="block";document.getElementById("handle").textContent="▾ 收起面板看全图"}
+window.__toggle=function(){
+ panelOpen=!panelOpen;
+ document.getElementById("panelBody").style.display=panelOpen?"block":"none";
+ document.getElementById("handle").textContent=panelOpen?"▾ 收起面板看全图":"▴ 展开选项面板";
 };
 
-window.__fs=function(){
- var w=document.getElementById('fsWrap');
- if(document.fullscreenElement||document.webkitFullscreenElement){
-  (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  document.getElementById('fsBtn').textContent='⛶';return;
- }
- if(w.classList.contains('fakefs')){w.classList.remove('fakefs');document.getElementById('fsBtn').textContent='⛶';return}
- var req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
- if(req){
-  try{var p=req.call(document.documentElement);if(p&&p.catch)p.catch(function(){w.classList.add('fakefs')})}catch(e){w.classList.add('fakefs')}
- }else{w.classList.add('fakefs')}
- document.getElementById('fsBtn').textContent='✕';
+// ===== 底细档案 =====
+var PROFILES={
+"悦风荷锦庭":[["身份档案",[["建成/规模","2021年交付 · 1329户 23栋 · 容积率2.5"],["权属","国有出让 · 纯商品房 · 无回迁混居"],["物业","万科物业 3.2元/㎡ · 业主评价零负面"]]],["价格底牌",[["剪刀差","挂牌1.86万 vs 成交1.35万 · 水分27%"],["砍幅","近6月平均砍幅 8.8% · 最快10天成交"],["长挂牌","在售52套全部挂牌1100天+ · 143万那套从220万降下来的"]]],["交易制度",[["税费","满二仅6/52套确认 · 包税房源无"],["学校","渔浦小学(已核) · 初中待核"]]],["配套实测",[["商业","义桥星天地步行19分 · 肯德基/麦当劳1公里内"],["医疗","许贤医院(镇级)"]]],["风险与待核",[["硬伤","无"],["待核","对口初中 · 满二清单 · 中介费"]]]],
+"万科江湾城":[["身份档案",[["建成/规模","2017-2019年 · 2062户 14栋"],["权属","商品房为主 · 含少量使用权字段(逐套验)"],["物业","万科物业 2.7元"]]],["价格底牌",[["剪刀差","挂牌2.01万 vs 成交1.54万 · 水分30.5%"],["砍幅","13-16% · 案例:155万→108.8万(1170天)"]]],["配套实测",[["学校","三江小学"],["地铁","18号线渔浦站794米(在建)"]]],["风险与待核",[["硬伤","使用权字段待排 · 停车紧张"],["投诉","地面两侧停车"]]]],
+"滨旭府":[["身份档案",[["建成/规模","2023年 · 1546户 18栋"],["权属","70年纯商品房 · 无回迁"],["物业","滨江旭辉(物业费待核)"]]],["价格底牌",[["剪刀差","挂牌2.12万 vs 成交1.60万"],["砍幅","平均10.5% · 极端199万→145万(-27%) · 最快2天"],["在售","34套三房全部挂785天+ · 带看0次常态"]]],["交易制度",[["税费","满二8/10套 · 满二唯一6套 · 税费近零"],["学校","新塘小学/新桐初中(已核)"]]],["风险与待核",[["硬伤","无"],["待核","物业费 · 开盘价"]]]],
+"江湘云庐":[["身份档案",[["建成/规模","2025年交付 · 1256户 18栋"],["权属","⚠️ 三种字段并存(回迁/商品房/拆迁安置房) · 无纯商品房楼栋 · 每套必验产权证"],["物业","绿城(业主点评口径)"]]],["价格底牌",[["剪刀差","挂牌1.95万 vs 成交1.48万"],["砍幅","平均20.2%(五盘最深) · 最快1天(175→110万)"],["规律","系统官方:挂牌3个月明显调价 · 半年空间显著放大——只砍挂180天+"],["流速","月成交6→3→2退潮 · 11月新增挂牌26套"]]],["交易制度",[["税费","⚠️ 前20条样本满二0套 · 100%不满二 · 增值税7-9万"],["限售","回迁部分上市限制:待核(唯一能杀死交易的雷)"],["学校","系统无对口记录"]]],["配套实测",[["医院","浙二总部步行24分钟(宣传900米打假)"],["地铁","15号线亚太路站619米(宣传200米打假) · 2028年通车"],["商业","桥头陈菜场步行14分 · 大型商业=规划"]]],["风险与待核",[["硬伤","不满二100% · 权属三混合 · 全毛坯"],["待核","限售年限 · 对口学校 · 车位1:0.48"]]]],
+"德信临望宸府":[["身份档案",[["建成/规模","2024年 · 687户 13栋"],["权属","纯商品房"]]],["价格底牌",[["剪刀差","挂牌1.56万 vs 成交1.38万"],["走势","6月1.33→8月砸到1.08→11月回1.38万"],["近一年成交","三居6套103-130万"]]],["配套实测",[["学校","东藩小学+临浦镇中"],["倒挂","成交均值1.25万 vs 临浦二手1.28万——无倒挂"]]],["风险与待核",[["硬伤","商业36min · 流速年7套"],["机会","全场次新最低成交带"]]]],
+"东旭府":[["身份档案",[["建成/规模","2019-2020年 · 1555户 13栋"],["权属","商品房(物业归属口径冲突)"],["车位","1800个 · 配比1:1.3"]]],["价格底牌",[["剪刀差","挂牌1.77万 vs 成交1.21万 · 水分31%(全场最大)"],["走势","⚠️ 连跌4月:6月1.54→11月1.21万(-21%)"],["流速","3→1→1萎缩 · 8月零成交"]]],["配套实测",[["学校","三江小学"],["商业","购物中心步行41分"],["租金","83-89㎡约2200-2400/月(租售比2.21%最低)"]]],["风险与待核",[["硬伤","连跌未止 · 商业41分"],["投诉","外部停车少 · 无幼儿园 · 双门高峰堵"],["用法","只有砍到1.1万内才成立"]]]],
+"时光之宸":[["身份档案",[["建成/规模","2021-2022年 · 1652户 23栋 · 德信开发"],["权属","70年纯商品房"]]],["价格底牌",[["剪刀差","挂牌1.32万 vs 成交0.91万"],["极端成交","91.42㎡低楼层→70.4万(0.77万/㎡)"],["周期","中位145天"],["11月","放量8套+价格新低——出逃形态"]]],["配套实测",[["学校","戴村镇小/镇中"],["商业","银泰=规划"],["租金","租售比3.02%"]]],["风险与待核",[["硬伤","医院/商业全空 · 板块无产业"],["用法","100万内无压力的唯一解"]]]],
+"滨康二苑":[["身份档案",[["建成/规模","2005年 · 1315户 38栋"],["权属","70年商品房 · 无回迁标注"],["物业","2023年底更换 · 新物业待核"]]],["价格底牌",[["剪刀差","挂牌2.64万 vs 成交2.40万(仅10%)"],["成交","近5个月零成交 · 近6月仅2套"],["198万那套","23号楼电梯中阳 · 228→198万(285天) · 全小区唯一带看 · 谈价空间7万"]]],["配套实测",[["学校","科创小学(已核)"],["商业","龙湖滨康天街12.18开业"],["地铁","5号线江晖路站实测743米(挂牌389米打假)"]]],["风险与待核",[["硬伤","21年房龄 · 零流动性"],["用法","198万砍到185+翻新11万≈196万落地"]]]],
+"戈雅公寓":[["身份档案",[["建成/规模","贝壳主数据2007-2009年 · 49栋3195户 · 容积率1.7低密"],["权属","70年住宅(备案名带公寓字样)"],["物业","中奥1.9元(口径冲突待核)"]]],["价格底牌",[["剪刀差","挂牌2.20万 vs 成交1.54万"],["流速","近3月12套(4/3/5) · 带看755次/月环比+35%——全场最活跃"],["代表成交","89.76㎡精装→145万(-23%) · 109.68㎡挂牌33天165万(带看王)"]]],["配套实测",[["学校","湘滨小学"],["地铁","4号线三期黄山村站343米(在建)"],["休闲","江边步行5分"]]],["风险与待核",[["硬伤","房龄17-19年(踩放弃线) · 2012后楼栋预算内0套"],["待核","物业归属 · 电梯更换资金"]]]]
 };
-document.addEventListener('fullscreenchange',function(){
- if(!document.fullscreenElement)document.getElementById('fsBtn').textContent='⛶';
+window.__prof=function(name){
+ var o=ALL.find(function(x){return x.n===name});
+ var d=document.getElementById("profile");
+ var p=PROFILES[name];
+ var h='<div style="max-width:640px;margin:0 auto;padding:12px 14px 40px">'
+  +'<div onclick="document.getElementById(\'profile\').style.display=\'none\'" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#2B5CB8;cursor:pointer;padding:6px 0;font-weight:600">← 返回地图</div>'
+  +'<div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 2px"><span style="font-size:21px;font-weight:700">'+name+'</span><span style="font-size:15px;font-weight:700;color:'+col(o.total)+'">'+o.total.toFixed(2)+"</span></div>"
+  +'<div style="font-size:12px;color:var(--t3);margin-bottom:10px">'+o.region+" · 成交带 "+o.price[0]+"-"+o.price[1]+"万 · "+o.tip+"</div>";
+ if(p){
+  p.forEach(function(g){
+   h+='<div style="font-size:14px;font-weight:700;margin:14px 0 6px;padding-left:8px;border-left:3px solid #4A7FE1">'+g[0]+"</div>";
+   g[1].forEach(function(qa){h+='<div style="padding:7px 2px;border-top:1px solid var(--bd)"><div style="font-size:12px;color:var(--t3);margin-bottom:1px">'+qa[0]+'</div><div style="font-size:13px;line-height:1.55">'+qa[1]+"</div></div>"});
+  });
+ }else{
+  h+='<div style="font-size:13px;color:var(--t3);padding:12px 0">该小区基础数据见上方卡片；完整 25 问档案在 Excel 全量档案中，逐步上屏。</div>';
+ }
+ d.innerHTML=h+"</div>";d.style.display="block";d.scrollTop=0;
+};
+document.getElementById("profile").addEventListener("click",function(e){
+ if(e.target.textContent==="← 返回地图")this.style.display="none";
 });
-renderCondbar();initMap();curR=regions[0];renderPanel('opt');
+
+// ===== 腾讯地图 =====
+var map=null,bubbleOvs=[],pinOvs=[],anchorOv=null,BubbleOv,PinOv;
+function clearOvs(list){list.forEach(function(o){o.setMap(null)});list.length=0}
+function refreshLayers(){
+ if(!map)return;
+ var z=map.getZoom();
+ clearOvs(bubbleOvs);clearOvs(pinOvs);
+ if(z>=13.5){
+  regions.forEach(function(r){r.items.forEach(function(it){
+   var ov=new PinOv({map:map,position:new TMap.LatLng(it.lat,it.lon),item:it,region:r});
+   pinOvs.push(ov);
+  })});
+ }else{
+  regions.forEach(function(r){
+   var lng=r.items.reduce(function(a,b){return a+b.lon},0)/r.items.length;
+   var lat=r.items.reduce(function(a,b){return a+b.lat},0)/r.items.length;
+   var ov=new BubbleOv({map:map,position:new TMap.LatLng(lat,lng),region:r});
+   bubbleOvs.push(ov);
+  });
+ }
+}
+function refreshAnchor(){
+ if(!map)return;
+ if(anchorOv){anchorOv.setMap(null);anchorOv=null}
+ var a=ANCHORS[C.anchor];if(!a||!TMap.DOMOverlay)return;
+ var Ov=function(o){this.o=o};
+ Ov.prototype=new TMap.DOMOverlay();
+ Ov.prototype.onInit=function(o){this.position=o.position;this.n=o.n};
+ Ov.prototype.onUpdate=function(){
+  if(!this.div){this.div=document.createElement("div");this.div.className="tmap-anchor";this.div.innerHTML='<div class="ring"></div><div class="core"></div><div class="albl">'+this.n+"</div>";this.getElement().appendChild(this.div)}
+  this.updateDomPosition([this.position.lng,this.position.lat]);
+ };
+ anchorOv=new Ov({map:map,position:new TMap.LatLng(a.lat,a.lon),n:a.n});
+}
+function initMap(){
+ try{
+  if(typeof TMap==="undefined"||!TMap.DOMOverlay||!TMap.Map)throw new Error("SDK unavailable");
+  BubbleOv=function(o){this.o=o};
+  BubbleOv.prototype=new TMap.DOMOverlay();
+  BubbleOv.prototype.onInit=function(o){this.position=o.position;this.region=o.region};
+  BubbleOv.prototype.onUpdate=function(){
+   if(!this.div){
+    var r=this.region;
+    this.div=document.createElement("div");this.div.className="tmap-bubble";
+    this.div.innerHTML='<div class="t1">'+r.name+" "+r.items.length+'个</div><div class="t2">最优 '+r.best.total.toFixed(2)+" · "+r.best.n+" "+r.best.price[0]+"-"+r.best.price[1]+"万</div>";
+    var self=this;
+    this.div.addEventListener("click",function(){
+     map.setCenter(self.position);map.setZoom(14);
+     curRegion=r.name;openPanel();renderPanel("opt");
+    });
+    this.getElement().appendChild(this.div);
+   }
+   this.updateDomPosition([this.position.lng,this.position.lat]);
+  };
+  PinOv=function(o){this.o=o};
+  PinOv.prototype=new TMap.DOMOverlay();
+  PinOv.prototype.onInit=function(o){this.position=o.position;this.item=o.item;this.region=o.region};
+  PinOv.prototype.onUpdate=function(){
+   if(!this.div){
+    var it=this.item,self=this;
+    this.div=document.createElement("div");this.div.className="tmap-pin";
+    this.div.innerHTML='<div class="dot"></div><div class="lbl">'+it.n+" "+Math.round((it.price[0]+it.price[1])/2)+"万</div>";
+    this.div.addEventListener("click",function(){curRegion=self.region.name;openPanel();renderPanel("opt")});
+    this.getElement().appendChild(this.div);
+   }
+   this.updateDomPosition([this.position.lng,this.position.lat]);
+  };
+  map=new TMap.Map(document.getElementById("tmap"),{center:new TMap.LatLng(30.20,120.22),zoom:10.6,minZoom:9,maxZoom:17});
+  map.on("zoom",refreshLayers);
+  refreshLayers();refreshAnchor();
+ }catch(e){
+  document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图组件未加载（检查网络或 key 白名单）<br>面板功能不受影响</div>';
+ }
+}
+window.__rs=function(){if(map)map.setZoomAndCenter(10.6,new TMap.LatLng(30.20,120.22))};
+
+// ===== 全屏 =====
+window.__fs=function(){
+ var w=document.getElementById("fsWrap");
+ if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);document.getElementById("fsBtn").textContent="⛶";return}
+ if(w.classList.contains("fakefs")){w.classList.remove("fakefs");document.getElementById("fsBtn").textContent="⛶";return}
+ var req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+ if(req){try{var p=req.call(document.documentElement);if(p&&p.catch)p.catch(function(){w.classList.add("fakefs")})}catch(e){w.classList.add("fakefs")}}else{w.classList.add("fakefs")}
+ document.getElementById("fsBtn").textContent="✕";
+};
+document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement)document.getElementById("fsBtn").textContent="⛶"});
+
+// ===== 启动 =====
+function boot(){
+ renderCondbar();bindConds();
+ document.getElementById("handle").addEventListener("click",window.__toggle);
+ renderPanel("opt");
+ if(typeof TMap!=="undefined"&&TMap.Map){setTimeout(initMap,80)}
+ else{document.getElementById("tmap").innerHTML='<div style="padding:40px 20px;text-align:center;font-size:13px;color:var(--t3)">地图 SDK 加载中/失败（key 白名单需配 github.io）<br>面板功能正常</div>'}
+}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",boot)}else{boot()}
 })();
 </script>
 </body>
